@@ -28,7 +28,7 @@ python3 -m venv venv
 ./venv/bin/pip install -r requirements.txt   # runtime deps only (pinned from uv.lock)
 ```
 
-The `uv` flow creates `.venv/` by default; the `pip` flow creates `venv/`. Both work with `./start.sh` and the systemd snippet below. For dev tools (pytest, ruff, mypy, etc.) in the pip flow, install them manually or use `uv sync` instead.
+The `uv` flow creates `.venv/`; the `pip` flow creates `venv/`. `./start.sh` uses `.venv/` if it exists and falls back to `venv/`; in the systemd snippet below, use whichever one you created. For dev tools (pytest, ruff, mypy, etc.) in the pip flow, install them manually or use `uv sync` instead.
 
 **Then build the frontend** (either recipe). The compiled SPA bundle (`src/static/dist/`) is gitignored, so a from-source deploy must build it once before the dashboard will serve; rebuild it whenever the frontend changes:
 
@@ -55,10 +55,10 @@ npm run build      # outputs to ../src/static/dist/
 ./start.sh
 ```
 
-This is equivalent to:
+This is equivalent to (with `venv/` in place of `.venv/` for the pip flow):
 
 ```bash
-./venv/bin/uvicorn --app-dir src app:app --host 0.0.0.0 --port 8080
+./.venv/bin/uvicorn --app-dir src app:app --host 0.0.0.0 --port 8080
 ```
 
 The server starts, creates `piledger.db` on first run, and begins serving on port 8080.
@@ -95,7 +95,7 @@ After=network.target
 [Service]
 User=piledger
 WorkingDirectory=/path/to/piledger
-ExecStart=/path/to/piledger/venv/bin/uvicorn --app-dir /path/to/piledger/src app:app --host 0.0.0.0 --port 8080
+ExecStart=/path/to/piledger/.venv/bin/uvicorn --app-dir /path/to/piledger/src app:app --host 0.0.0.0 --port 8080
 Restart=on-failure
 
 [Install]

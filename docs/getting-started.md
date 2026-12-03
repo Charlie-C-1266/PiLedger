@@ -58,7 +58,7 @@ uv sync                                      # install all deps (runtime + dev) 
 ./start.sh                                   # serves on 0.0.0.0:8080
 ```
 
-`uv sync` creates a `.venv/` directory by default. If you prefer the `venv/` layout that `start.sh` and the systemd snippet in [Deployment](deployment.md) expect, use `uv venv venv && uv pip install -r requirements.txt` instead.
+`uv sync` creates a `.venv/` directory, which `start.sh` uses automatically.
 
 ## Local setup with `pip` + `venv`
 
