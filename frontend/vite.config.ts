@@ -1,6 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { manualChunks } from "./build/manualChunks";
+import { manualChunks } from "./manualChunks";
 
 export default defineConfig({
   plugins: [react()],
