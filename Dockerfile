@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.6
 
 # ── Stage 1: Build the React frontend ────────────────────────────────────────
-FROM node:20-slim AS frontend-build
+FROM node:25-slim AS frontend-build
 
 WORKDIR /build
 COPY frontend/package.json frontend/package-lock.json ./
