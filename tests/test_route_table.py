@@ -10,6 +10,8 @@ HEAD is excluded: FastAPI auto-pairs it with every GET, so tracking it adds
 noise without catching anything a GET wouldn't already catch.
 """
 
+from typing import Any
+
 import app
 
 # (path, method) pairs. Each @app.get/@router.post/etc. registers one Route, so
@@ -96,14 +98,35 @@ EXPECTED_ROUTES = {
 }
 
 
+def _flatten(routes: list[Any]) -> list[Any]:
+    # Since FastAPI 0.165, include_router() keeps each router as a wrapper in
+    # app.routes instead of copying its routes in; the wrapper resolves its
+    # routes (with the include prefix applied) via effective_candidates().
+    # Older FastAPI has no wrappers, so this is a plain pass-through there.
+    flat: list[Any] = []
+    for r in routes:
+        if hasattr(r, "effective_candidates"):
+            flat.extend(_flatten(r.effective_candidates()))
+        else:
+            flat.append(r)
+    return flat
+
+
 def _registered_routes() -> set[tuple[str, str]]:
     return {
         (r.path, m)
-        for r in app.app.routes
+        for r in _flatten(app.app.routes)
         if getattr(r, "methods", None)
         for m in r.methods
         if m != "HEAD"
     }
+
+
+def test_route_walk_finds_included_router_routes() -> None:
+    # Guards the helper above: if a FastAPI upgrade changes how included
+    # routers are stored again, the snapshot would otherwise fail with an
+    # empty set rather than pointing at the cause.
+    assert ("/api/accounts", "GET") in _registered_routes()
 
 
 def test_route_table_matches_snapshot() -> None:
