@@ -1,5 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { manualChunks } from "./manualChunks";
 
 export default defineConfig({
   plugins: [react()],
@@ -7,6 +8,9 @@ export default defineConfig({
   build: {
     outDir: "../src/static/dist",
     emptyOutDir: true,
+    rollupOptions: {
+      output: { manualChunks },
+    },
   },
   server: {
     proxy: {
