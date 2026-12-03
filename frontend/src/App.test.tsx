@@ -40,10 +40,8 @@ vi.mock("./screens/lazy", async () => {
   const actual = await vi.importActual<typeof import("./screens/lazy")>("./screens/lazy");
   return {
     ...actual,
-    preloadScreens: () => {
-      preloadSpy();
-      return actual.preloadScreens();
-    },
+    // A test can make the prefetch fail by giving the spy a return value.
+    preloadScreens: () => preloadSpy() ?? actual.preloadScreens(),
   };
 });
 
@@ -94,5 +92,46 @@ describe("App routing", () => {
     renderAt("/overview");
     await screen.findByText("overview-screen");
     await waitFor(() => expect(preloadSpy).toHaveBeenCalledTimes(1));
+  });
+
+  it("prefetches on requestIdleCallback when the browser has it, and cancels on unmount", async () => {
+    preloadSpy.mockClear();
+    const idle: (() => void)[] = [];
+    const request = vi.fn((cb: () => void) => idle.push(cb));
+    const cancel = vi.fn();
+    vi.stubGlobal("requestIdleCallback", request);
+    vi.stubGlobal("cancelIdleCallback", cancel);
+    try {
+      const { unmount } = renderAt("/overview");
+      await screen.findByText("overview-screen");
+      expect(request).toHaveBeenCalledTimes(1);
+      expect(preloadSpy).not.toHaveBeenCalled();
+
+      idle[0]();
+      expect(preloadSpy).toHaveBeenCalledTimes(1);
+
+      unmount();
+      expect(cancel).toHaveBeenCalledWith(1);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("handles a failed prefetch; the screen still renders", async () => {
+    // App must attach a rejection handler that swallows the error: the
+    // screen loads on navigation anyway. Checked directly via the handler,
+    // since jsdom doesn't reliably report unhandled rejections.
+    let settled: Promise<unknown> | undefined;
+    const attachHandler = vi.fn((handler: (e: unknown) => unknown) => {
+      settled = Promise.reject(new Error("offline")).catch(handler);
+      return settled;
+    });
+    preloadSpy.mockClear();
+    preloadSpy.mockImplementationOnce(() => ({ catch: attachHandler }));
+
+    renderAt("/overview");
+    expect(await screen.findByText("overview-screen")).toBeInTheDocument();
+    await waitFor(() => expect(attachHandler).toHaveBeenCalledTimes(1));
+    await expect(settled).resolves.toBeUndefined();
   });
 });
