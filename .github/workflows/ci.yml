@@ -182,6 +182,22 @@ jobs:
       - name: Run pip-audit
         run: uv run pip-audit --strict
 
+  npm-audit:
+    name: Dependency audit (npm audit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # Reads package-lock.json only, so no install is needed. Covers the
+      # whole tree (runtime and build/test tools), matching pip-audit --strict.
+      - name: Run npm audit
+        run: npm audit
+        working-directory: frontend
+
   image-scan:
     name: Image scan (Trivy)
     runs-on: ubuntu-latest

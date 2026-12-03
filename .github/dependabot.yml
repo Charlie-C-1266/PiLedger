@@ -1,0 +1,41 @@
+# Dependabot version updates. Security updates (for advisories) are switched
+# on separately in the repository's Code security settings and arrive as their
+# own PRs regardless of the schedule below.
+#
+# Minor and patch bumps are grouped into one weekly PR per ecosystem so they
+# land together; major bumps come one PR per package because they usually need
+# code changes. ruff is kept out of the Python group: its minor releases can
+# switch on new default lint rules, which is a code-style change of its own.
+version: 2
+updates:
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      python-minor-and-patch:
+        update-types: [minor, patch]
+        exclude-patterns: [ruff]
+
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
