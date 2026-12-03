@@ -9,6 +9,10 @@ Releases before the current cycle live in [CHANGELOG-ARCHIVE.md](CHANGELOG-ARCHI
 
 ## [Unreleased]
 
+### Changed
+
+- `start.sh` now runs from the `.venv/` that `uv sync` creates, falling back to a pip-made `venv/`, so a second virtualenv is no longer needed.
+
 ### Fixed
 
 - The Overview distribution and Budget allocation donuts now draw a full ring with each slice sized to its share; previously the top-right quarter was missing and the first slice shrank.

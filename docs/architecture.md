@@ -96,7 +96,7 @@ piledger/
 ├── CHANGELOG.md           Versioned change log (Keep a Changelog format)
 ├── CLAUDE.md              Project instructions for the Claude Code agent
 ├── .gitignore             Excludes *.db, venv/, __pycache__/, .env, etc.
-├── venv/                  Python virtual environment
+├── .venv/                 Python virtual environment (`uv sync`; gitignored)
 └── tests/                 pytest suite (see Testing section)
     ├── conftest.py        Shared fixtures (isolated test DB, alice/bob clients)
     ├── e2e/               Playwright browser tests (opt-in)
