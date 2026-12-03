@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, useEffect, useState } from "react";
 import { describe, it, expect } from "vitest";
 import { render, screen, act, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useNavigate } from "react-router-dom";
@@ -44,6 +44,22 @@ function StatefulScreen() {
   );
 }
 
+/** A screen whose code arrives when the test says so, like a lazy route chunk. */
+let releaseLazy: () => void = () => {};
+const lazyMounts = { count: 0 };
+function LoadedScreen() {
+  useEffect(() => {
+    lazyMounts.count += 1;
+  }, []);
+  return <span>lazy-screen</span>;
+}
+const LazyScreen = lazy(
+  () =>
+    new Promise<{ default: typeof LoadedScreen }>((resolve) => {
+      releaseLazy = () => resolve({ default: LoadedScreen });
+    }),
+);
+
 function renderAt(path: string) {
   return render(
     <MemoryRouter initialEntries={[path]}>
@@ -53,6 +69,8 @@ function renderAt(path: string) {
           <Route path="/b" element={<ScreenB />} />
           <Route path="/stateful" element={<StatefulScreen />} />
           <Route path="/start" element={<Jump to="/stateful" label="go-to-stateful" />} />
+          <Route path="/lazy" element={<LazyScreen />} />
+          <Route path="/to-lazy" element={<Jump to="/lazy" label="go-to-lazy" />} />
         </Route>
       </Routes>
     </MemoryRouter>,
@@ -96,5 +114,28 @@ describe("AnimatedOutlet", () => {
     await new Promise((resolve) => setTimeout(resolve, 300));
     expect(screen.getByRole("dialog")).toHaveTextContent("dialog-open");
     expect(mounts.count).toBe(1);
+  });
+
+  it("shows a loading state while a screen's code loads, then mounts it once", async () => {
+    lazyMounts.count = 0;
+    renderAt("/to-lazy");
+
+    await act(async () => {
+      screen.getByText("go-to-lazy").click();
+    });
+    // The leaving screen fades out as itself; the new wrapper shows the fallback.
+    const status = await screen.findByRole("status");
+    expect(status).toHaveTextContent("Loading");
+    expect(screen.queryByText("go-to-lazy")).not.toBeInTheDocument();
+
+    await act(async () => {
+      releaseLazy();
+    });
+    expect(await screen.findByText("lazy-screen")).toBeInTheDocument();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(screen.getAllByText("lazy-screen")).toHaveLength(1);
+    expect(lazyMounts.count).toBe(1);
   });
 });

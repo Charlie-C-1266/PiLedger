@@ -11,6 +11,7 @@ Releases before the current cycle live in [CHANGELOG-ARCHIVE.md](CHANGELOG-ARCHI
 
 ### Changed
 
+- The app loads faster: each screen's code now downloads when it's first needed (the rest are fetched in the background), and the charting library only loads on screens that draw charts.
 - `start.sh` now runs from the `.venv/` that `uv sync` creates, falling back to a pip-made `venv/`, so a second virtualenv is no longer needed.
 
 ### Fixed

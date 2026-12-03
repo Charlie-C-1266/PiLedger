@@ -1,16 +1,42 @@
+import { useEffect } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { MotionConfig } from "motion/react";
 import Shell from "./components/Shell";
-import Overview from "./screens/Overview";
-import Accounts from "./screens/Accounts";
-import AccountPage from "./screens/AccountPage";
-import Transactions from "./screens/Transactions";
-import Budget from "./screens/Budget";
-import Goals from "./screens/Goals";
-import Subscriptions from "./screens/Subscriptions";
-import Settings from "./screens/Settings";
+import {
+  Overview,
+  Accounts,
+  AccountPage,
+  Transactions,
+  Budget,
+  Goals,
+  Subscriptions,
+  Settings,
+  preloadScreens,
+} from "./screens/lazy";
+
+/** Run `task` when the browser is idle, or shortly after if it can't say. */
+function whenIdle(task: () => void): () => void {
+  if ("requestIdleCallback" in window) {
+    const id = window.requestIdleCallback(task);
+    return () => window.cancelIdleCallback(id);
+  }
+  const id = setTimeout(task, 1);
+  return () => clearTimeout(id);
+}
 
 export default function App() {
+  // Screens are split into their own chunks; once the first one is up, fetch
+  // the rest in the background so switching screens stays instant.
+  useEffect(
+    () =>
+      whenIdle(() => {
+        preloadScreens().catch(() => {
+          // A failed prefetch is harmless: the screen loads on navigation.
+        });
+      }),
+    [],
+  );
+
   return (
     <MotionConfig reducedMotion="user">
       <Routes>
