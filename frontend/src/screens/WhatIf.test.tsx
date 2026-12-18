@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { PrivacyProvider, STORAGE_KEY } from "../privacy/PrivacyProvider";
@@ -195,7 +195,7 @@ describe("What if screen", () => {
 
     await user.click(screen.getByRole("radio", { name: "Yearly" }));
     expect(screen.getByText("£1,200.00")).toBeInTheDocument();
-    expect(screen.getByText(/^a year for 24 months/)).toBeInTheDocument();
+    expect(screen.getByText("Payment a year").nextElementSibling).toHaveTextContent("£1,200.00");
   });
 
   it("shows no surplus-after line for pay now", async () => {
@@ -203,6 +203,33 @@ describe("What if screen", () => {
     renderWhatIf();
     await userEvent.type(screen.getByLabelText("Price"), "500");
     expect(screen.queryByText("After this purchase")).not.toBeInTheDocument();
-    expect(screen.getByText("paid in one go")).toBeInTheDocument();
+    expect(screen.getByText("Price, paid in one go")).toBeInTheDocument();
+  });
+
+  it("lists each month's income and spending", () => {
+    mockData({
+      cashflow: {
+        data: baseline({
+          months_used: 2,
+          months: [
+            { month: "2026-10", income: 2500, spend: 1700 },
+            { month: "2026-11", income: 4000, spend: 1900 },
+          ],
+        }),
+      },
+    });
+    renderWhatIf();
+    const table = screen.getByRole("table", { name: "Income and spending by month" });
+    const rows = within(table)
+      .getAllByRole("row")
+      .map((r) => r.textContent);
+    expect(rows).toEqual(["MonthIncomeSpending", "Oct 2026£2,500£1,700", "Nov 2026£4,000£1,900"]);
+  });
+
+  it("puts the result under the inputs and the baseline in the rail", () => {
+    mockData();
+    renderWhatIf();
+    const headings = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+    expect(headings).toEqual(["Your purchase", "The result", "Your last 3 months"]);
   });
 });

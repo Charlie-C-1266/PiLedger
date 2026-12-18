@@ -102,18 +102,23 @@ export default function WhatIf() {
               scenario={scenario}
               currency={currency}
             />
-            {hasBudget && scenario.monthlyCostPence > 0 && (
-              <BudgetImpactCard scenario={scenario} period={period} currency={currency} />
-            )}
-            {!hasBudget && <NoBudgetCard />}
-          </div>
-          <div className={styles.rail}>
             <ResultCard
               scenario={scenario}
               period={period}
               onPeriodChange={setPeriod}
               currency={currency}
             />
+            {hasBudget && scenario.budget && (
+              <BudgetImpactCard
+                scenario={scenario}
+                budget={scenario.budget}
+                period={period}
+                currency={currency}
+              />
+            )}
+            {!hasBudget && <NoBudgetCard />}
+          </div>
+          <div className={styles.rail}>
             <BaselineCard
               baseline={baseline.data}
               window={window}

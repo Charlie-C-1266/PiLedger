@@ -1,5 +1,6 @@
 import type { Account, Budget } from "../../types";
 import { contributionForGoal, monthsToSave, paymentForFinance } from "./finance";
+import { flexibleRemaining } from "../budgetTotals";
 
 // Every figure the What if screen shows, as one pure function of what the
 // user typed and their own PiLedger data. The screen only renders this.
@@ -127,6 +128,34 @@ export type SourceEffect =
       lastsMonths: number;
     };
 
+/** One group's allocation before and after the envelopes the user picked are reduced. */
+export interface GroupFigures {
+  id: number;
+  name: string;
+  color: string;
+  beforePence: number;
+  afterPence: number;
+}
+
+/**
+ * The Budget plan before and after, with the monthly cost added as a
+ * hypothetical "What if" envelope (as Apply to Budget would add it) and the
+ * envelopes the user picked reduced by their amounts. The part of the cost
+ * paid from savings isn't in the Budget, so it isn't in the envelope either.
+ */
+export interface BudgetFigures {
+  incomePence: number;
+  groups: GroupFigures[];
+  /** The hypothetical envelope: the monthly cost less what's paid from savings. */
+  whatIfPence: number;
+  leftBeforePence: number;
+  /** Income less every envelope after the change, the What if one included. */
+  leftAfterPence: number;
+  /** Σ (budgeted − spent) across flexible groups, as on the Safe to spend card. May be negative. */
+  safeToSpendBeforePence: number;
+  safeToSpendAfterPence: number;
+}
+
 export interface BaselineFigures {
   monthsUsed: number;
   surplusBeforePence: number;
@@ -148,6 +177,8 @@ export interface ScenarioResult {
   unassignedPence: number;
   /** `null` with no full month of history yet. */
   baseline: BaselineFigures | null;
+  /** `null` for pay now, with no monthly cost, or with no Budget. */
+  budget: BudgetFigures | null;
 }
 
 /** Pounds to integer pence. Non-finite input reads as 0. */
@@ -339,6 +370,47 @@ function sourceEffects(sources: FundingSource[], ctx: ScenarioContext): SourceEf
   return effects;
 }
 
+function budgetFigures(
+  budget: NonNullable<ScenarioContext["budget"]>,
+  sources: SourceEffect[],
+  monthlyCostPence: number,
+): BudgetFigures {
+  const cut = new Map<number, number>();
+  let fromSavings = 0;
+  for (const s of sources) {
+    if (s.kind === "envelope") cut.set(s.envelopeId, s.amountPence);
+    if (s.kind === "savings") fromSavings += s.amountPence;
+  }
+  const groups = budget.groups.map((g) => {
+    const before = g.envelopes.reduce((sum, e) => sum + toPence(e.budgeted), 0);
+    const reduced = g.envelopes.reduce((sum, e) => sum + (cut.get(e.id) ?? 0), 0);
+    return {
+      id: g.id,
+      name: g.name,
+      color: g.color,
+      beforePence: before,
+      afterPence: before - reduced,
+    };
+  });
+  // Safe to spend after: flexible envelopes reduced; the What if envelope
+  // is a fixed cost, so it isn't flexible.
+  const flexCut = budget.groups
+    .filter((g) => g.flexible)
+    .reduce((sum, g) => sum + g.envelopes.reduce((a, e) => a + (cut.get(e.id) ?? 0), 0), 0);
+  const income = budget.incomes.reduce((sum, i) => sum + toPence(i.amount), 0);
+  const whatIfPence = Math.max(0, monthlyCostPence - fromSavings);
+  const safeBefore = toPence(flexibleRemaining(budget.groups));
+  return {
+    incomePence: income,
+    groups,
+    whatIfPence,
+    leftBeforePence: leftToBudgetPence(budget),
+    leftAfterPence: income - groups.reduce((sum, g) => sum + g.afterPence, 0) - whatIfPence,
+    safeToSpendBeforePence: safeBefore,
+    safeToSpendAfterPence: safeBefore - flexCut,
+  };
+}
+
 /** Every figure on the What if screen. */
 export function computeScenario(inputs: ScenarioInputs, ctx: ScenarioContext): ScenarioResult {
   const save = inputs.mode === "save" ? saveFigures(inputs, ctx.accounts) : null;
@@ -370,5 +442,9 @@ export function computeScenario(inputs: ScenarioInputs, ctx: ScenarioContext): S
     sources,
     unassignedPence: inputs.mode === "now" ? 0 : monthlyCostPence - assigned,
     baseline,
+    budget:
+      ctx.budget && inputs.mode !== "now" && monthlyCostPence > 0
+        ? budgetFigures(ctx.budget, sources, monthlyCostPence)
+        : null,
   };
 }

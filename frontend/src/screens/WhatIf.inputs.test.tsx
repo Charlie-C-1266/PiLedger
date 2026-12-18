@@ -199,7 +199,10 @@ describe("What if inputs", () => {
     const amount = screen.getByLabelText("Amount a month from source 1");
     await user.clear(amount);
     await user.type(amount, "60");
-    expect(screen.getByText("£40.00 a month isn’t assigned to a source yet.")).toBeInTheDocument();
+    const paidFrom = screen.getByRole("group", { name: "Paid from" });
+    expect(
+      within(paidFrom).getByText("£40.00 a month isn’t assigned to a source yet."),
+    ).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /add a source/i }));
     expect(screen.getByLabelText("Amount a month from source 2")).toHaveValue("40");
@@ -250,7 +253,8 @@ describe("What if inputs", () => {
     expect(screen.getByRole("heading", { name: "Your Budget" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /add a source/i }));
     await user.selectOptions(screen.getByLabelText("Source 1"), "envelope:101");
-    const row = within(screen.getByRole("list")).getByText("Groceries").closest("li");
+    const budgetCard = screen.getByRole("region", { name: "Your Budget" });
+    const row = within(budgetCard).getByText("Groceries").closest("li");
     expect(row).toHaveTextContent("£300.00 → to £200.00");
   });
 
