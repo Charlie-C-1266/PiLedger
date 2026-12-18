@@ -235,11 +235,28 @@ describe("What if inputs", () => {
       .getAllByRole("option")
       .map((o) => o.textContent);
     expect(options).toEqual(["Choose a source", "Easy Saver"]);
+    expect(screen.queryByRole("heading", { name: "Your Budget" })).not.toBeInTheDocument();
   });
 
   it("hides Paid from when paying now", async () => {
     const user = renderWhatIf();
     await user.type(price(), "500");
     expect(screen.queryByText("Paid from")).not.toBeInTheDocument();
+  });
+
+  it("shows the picked envelope's Budget before and after", async () => {
+    const user = renderWhatIf();
+    await payMonthly(user);
+    expect(screen.getByRole("heading", { name: "Your Budget" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /add a source/i }));
+    await user.selectOptions(screen.getByLabelText("Source 1"), "envelope:101");
+    const row = within(screen.getByRole("list")).getByText("Groceries").closest("li");
+    expect(row).toHaveTextContent("£300.00 → to £200.00");
+  });
+
+  it("shows no Budget card when paying now", async () => {
+    const user = renderWhatIf();
+    await user.type(price(), "500");
+    expect(screen.queryByRole("heading", { name: "Your Budget" })).not.toBeInTheDocument();
   });
 });

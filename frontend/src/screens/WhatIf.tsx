@@ -7,6 +7,7 @@ import BaselineCard from "../components/whatif/BaselineCard";
 import NoBudgetCard from "../components/whatif/NoBudgetCard";
 import InputsCard from "../components/whatif/InputsCard";
 import ResultCard from "../components/whatif/ResultCard";
+import BudgetImpactCard from "../components/whatif/BudgetImpactCard";
 import type { Period } from "../components/budget/period";
 import {
   DEFAULT_FORM,
@@ -25,8 +26,7 @@ import styles from "./WhatIf.module.css";
  *
  * Everything typed lives here, in component state only: nothing is saved and
  * no amount goes in the URL. Each change recomputes the whole scenario.
- * The Budget and account impact cards arrive in later phases (see the What
- * if plan).
+ * The account impact card arrives in a later phase (see the What if plan).
  */
 export default function WhatIf() {
   const budget = useBudget();
@@ -102,6 +102,9 @@ export default function WhatIf() {
               scenario={scenario}
               currency={currency}
             />
+            {hasBudget && scenario.monthlyCostPence > 0 && (
+              <BudgetImpactCard scenario={scenario} period={period} currency={currency} />
+            )}
             {!hasBudget && <NoBudgetCard />}
           </div>
           <div className={styles.rail}>

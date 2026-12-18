@@ -80,3 +80,53 @@
   font: 400 12px/1.5 "Plus Jakarta Sans", sans-serif;
   color: var(--pl-text-soft);
 }
+
+/* Before → after rows, on the Budget and account impact cards. */
+
+.changes {
+  display: flex;
+  flex-direction: column;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.changes li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--pl-rule);
+  font: 500 13px/1.5 "Plus Jakarta Sans", sans-serif;
+}
+
+.changeName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--pl-text);
+}
+
+.changeFigures {
+  font-variant-numeric: tabular-nums;
+  color: var(--pl-text-soft);
+  text-align: right;
+}
+
+.changeFigures strong {
+  font-weight: 700;
+  color: var(--pl-text);
+}
+
+.changeFigures strong.down {
+  color: var(--pl-down);
+}
+
+.changeDelta {
+  grid-column: 2;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--pl-text-soft);
+  text-align: right;
+}
