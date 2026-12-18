@@ -9,6 +9,10 @@ Releases before the current cycle live in [CHANGELOG-ARCHIVE.md](CHANGELOG-ARCHI
 
 ## [Unreleased]
 
+### Added
+
+- Groundwork for the upcoming What if screen: the purchase calculator and UK take-home pay engine from caniaffordthat now live in PiLedger (not visible in the app yet).
+
 ### Changed
 
 - The app loads faster: each screen's code now downloads when it's first needed (the rest are fetched in the background), and the charting library only loads on screens that draw charts.

@@ -17,6 +17,8 @@ The frontend is a React 19 single-page application built with Vite and TypeScrip
 
 Under `frontend/src/`, `screens/` holds one top-level component per route, plus helpers only that screen uses. Everything shared sits below the screens: `components/` (with each component's own `*.module.css`), `hooks/` (data fetching and UI state), `lib/` (pure helpers such as formatting, dates and the projection model), `api/` (the one HTTP client), and `privacy/` and `theme/` (context providers). Shared code never imports from `screens/`; an ESLint `no-restricted-imports` rule enforces it, so anything two screens or a component need moves to `lib/` or beside the component.
 
+`lib/whatif/` is the engine behind the What if screen (in progress), ported from caniaffordthat: `finance.ts` (saving and loan formulas, month helpers), `tax/` (UK take-home pay with student loan and pension deductions, and the salary needed for a given take-home; see [what-if-salary-engine.md](what-if-salary-engine.md)) and `scenario.ts`, one pure function from the user's inputs plus their Budget, accounts and cash-flow baseline to every figure the screen shows, in integer pence. `copyGuard.test.ts` fails the build if verdict wording such as "affordable" appears in the What if code or copy.
+
 ## Login page (`login.html`)
 
 A self-contained page with no external JavaScript dependencies. It contains:
