@@ -21,6 +21,7 @@ EXPECTED_ROUTES = {
     ("/accounts", "GET"),
     ("/accounts/{aid}", "GET"),
     ("/budget", "GET"),
+    ("/what-if", "GET"),
     ("/api/accounts", "GET"),
     ("/api/accounts", "POST"),
     ("/api/accounts/{aid}", "DELETE"),

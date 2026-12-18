@@ -49,6 +49,7 @@ def root(session: Optional[str] = Cookie(None, alias=SESSION_COOKIE)):
 @router.get("/accounts/{aid}")
 @router.get("/transactions")
 @router.get("/budget")
+@router.get("/what-if")
 @router.get("/goals")
 @router.get("/scheduled")
 @router.get("/subscriptions")

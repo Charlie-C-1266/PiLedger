@@ -304,3 +304,15 @@ def test_baseline_over_http_in_pounds_without_transfers(alice):
         "income": 2500.0,
         "spend": 1800.5,
     }
+
+
+# ── Page path ─────────────────────────────────────────────────────────────────
+
+
+def test_what_if_page_path_serves_the_app(alice, client):
+    """A refresh or deep link to /what-if loads the app; anonymous visitors go to /login."""
+    # 200 when the React build exists, 503 when dist/ is missing (CI).
+    assert alice.get("/what-if", follow_redirects=False).status_code in (200, 503)
+    anon = client.get("/what-if", follow_redirects=False)
+    assert anon.status_code == 302
+    assert "/login" in anon.headers["location"]

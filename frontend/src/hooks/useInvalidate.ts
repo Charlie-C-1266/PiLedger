@@ -23,7 +23,9 @@ export function useInvalidate() {
 
     const ripple = {
       /** An account was created/edited or a balance was recorded: balances and
-       *  every net-worth view derived from them change (but not transactions). */
+       *  every net-worth view derived from them change (but not transactions).
+       *  Closing an account or changing its type also changes which accounts
+       *  the What if cash-flow baseline counts. */
       accountChanged: () =>
         bust(
           "accounts",
@@ -34,6 +36,7 @@ export function useInvalidate() {
           "networth",
           "history-all",
           "projections",
+          "cashflow",
         ),
 
       /** A balance was recorded by hand. As well as the account ripple, a
@@ -61,6 +64,7 @@ export function useInvalidate() {
           "history-all",
           "projections",
           "budget",
+          "cashflow",
         ),
 
       /** A goal was created/edited/deleted. */
@@ -97,11 +101,13 @@ export function useInvalidate() {
           "budget",
           "history-all",
           "projections",
+          "cashflow",
         ),
 
       /** An FX rate changed: re-converts every foreign balance into the base
-       *  currency, so summary, net-worth trend and (converted) budget spend move. */
-      ratesChanged: () => bust("rates", "summary", "networth", "budget"),
+       *  currency, so summary, net-worth trend, (converted) budget spend and
+       *  the cash-flow baseline move. */
+      ratesChanged: () => bust("rates", "summary", "networth", "budget", "cashflow"),
     };
     return ripple;
   }, [qc]);

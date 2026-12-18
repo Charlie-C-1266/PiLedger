@@ -8,6 +8,7 @@ const EXPECTED = [
   { label: "Accounts", href: "/accounts" },
   { label: "Txns", href: "/transactions" },
   { label: "Budget", href: "/budget" },
+  { label: "What if", href: "/what-if" },
   { label: "Goals", href: "/goals" },
   { label: "Scheduled", href: "/scheduled" },
   { label: "Settings", href: "/settings" },

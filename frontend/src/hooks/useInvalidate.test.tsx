@@ -38,6 +38,7 @@ describe("useInvalidate ripple sets", () => {
         "networth",
         "history-all",
         "projections",
+        "cashflow",
       ]),
     );
   });
@@ -55,6 +56,7 @@ describe("useInvalidate ripple sets", () => {
         "networth",
         "history-all",
         "projections",
+        "cashflow",
         "transactions",
       ]),
     );
@@ -77,6 +79,7 @@ describe("useInvalidate ripple sets", () => {
         "history-all",
         "projections",
         "budget",
+        "cashflow",
       ]),
     );
   });
@@ -85,7 +88,7 @@ describe("useInvalidate ripple sets", () => {
     const { result, spy } = setup();
     result.current.ratesChanged();
     expect(bustedKeys(spy)).toEqual(
-      new Set(["rates", "summary", "networth", "budget"]),
+      new Set(["rates", "summary", "networth", "budget", "cashflow"]),
     );
   });
 
@@ -141,6 +144,7 @@ describe("useInvalidate ripple sets", () => {
         "budget",
         "history-all",
         "projections",
+        "cashflow",
       ]),
     );
   });

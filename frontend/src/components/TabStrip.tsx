@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { GridIcon, WalletIcon, ListIcon, BudgetIcon, FlagIcon, RepeatIcon, SettingsIcon } from "./icons";
+import { GridIcon, WalletIcon, ListIcon, BudgetIcon, WhatIfIcon, FlagIcon, RepeatIcon, SettingsIcon } from "./icons";
 import styles from "./TabStrip.module.css";
 
 const tabs = [
@@ -8,6 +8,7 @@ const tabs = [
   { to: "/accounts", icon: <WalletIcon />, label: "Accounts" },
   { to: "/transactions", icon: <ListIcon />, label: "Txns" },
   { to: "/budget", icon: <BudgetIcon />, label: "Budget" },
+  { to: "/what-if", icon: <WhatIfIcon />, label: "What if" },
   { to: "/goals", icon: <FlagIcon />, label: "Goals" },
   { to: "/scheduled", icon: <RepeatIcon />, label: "Scheduled" },
   { to: "/settings", icon: <SettingsIcon />, label: "Settings" },

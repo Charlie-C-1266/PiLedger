@@ -6,6 +6,7 @@ import type {
   AccountProjection,
   BalanceProjection,
   Budget,
+  CashflowBaseline,
   BudgetEnvelope,
   BudgetGroup,
   BudgetIncome,
@@ -362,6 +363,11 @@ export const createToken = (name: string) =>
 
 export const deleteToken = (id: number) =>
   del<{ ok: boolean }>(`/api/tokens/${id}`);
+
+// Cash-flow baseline (What if screen)
+
+export const getCashflowBaseline = (months = 3) =>
+  json<CashflowBaseline>(`/api/cashflow/baseline?months=${months}`);
 
 // Budget (zero-based envelopes)
 

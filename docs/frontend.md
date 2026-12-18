@@ -17,7 +17,7 @@ The frontend is a React 19 single-page application built with Vite and TypeScrip
 
 Under `frontend/src/`, `screens/` holds one top-level component per route, plus helpers only that screen uses. Everything shared sits below the screens: `components/` (with each component's own `*.module.css`), `hooks/` (data fetching and UI state), `lib/` (pure helpers such as formatting, dates and the projection model), `api/` (the one HTTP client), and `privacy/` and `theme/` (context providers). Shared code never imports from `screens/`; an ESLint `no-restricted-imports` rule enforces it, so anything two screens or a component need moves to `lib/` or beside the component.
 
-`lib/whatif/` is the engine behind the What if screen (in progress), ported from caniaffordthat: `finance.ts` (saving and loan formulas, month helpers), `tax/` (UK take-home pay with student loan and pension deductions, and the salary needed for a given take-home; see [what-if-salary-engine.md](what-if-salary-engine.md)) and `scenario.ts`, one pure function from the user's inputs plus their Budget, accounts and cash-flow baseline to every figure the screen shows, in integer pence. `copyGuard.test.ts` fails the build if verdict wording such as "affordable" appears in the What if code or copy.
+`lib/whatif/` is the engine behind the What if screen (`screens/WhatIf.tsx`, cards in `components/whatif/`; in progress), ported from caniaffordthat: `finance.ts` (saving and loan formulas, month helpers), `tax/` (UK take-home pay with student loan and pension deductions, and the salary needed for a given take-home; see [what-if-salary-engine.md](what-if-salary-engine.md)) and `scenario.ts`, one pure function from the user's inputs plus their Budget, accounts and cash-flow baseline to every figure the screen shows, in integer pence. `copyGuard.test.ts` fails the build if verdict wording such as "affordable" appears in the What if code or copy.
 
 ## Login page (`login.html`)
 
@@ -34,7 +34,7 @@ A standalone, publicly accessible documentation page served at `/guide` (outside
 
 ## SPA screens
 
-The SPA is mounted from `static/dist/index.html` (the Vite production build). React Router handles client-side navigation between seven screens and the per-account page:
+The SPA is mounted from `static/dist/index.html` (the Vite production build). React Router handles client-side navigation between eight screens and the per-account page:
 
 | Route | Component | Purpose |
 |---|---|---|
@@ -43,6 +43,7 @@ The SPA is mounted from `static/dist/index.html` (the Vite production build). Re
 | `/accounts/:id` | `AccountPage` | One account: header (provider mark, name, net-worth chip, Edit / Transfer / Add transaction), current balance with its 30-day change and share of net worth, the projected balance (horizon tiles + projection chart), the Upcoming card, account details, and the latest transactions. Also reached from a transaction's account name and from search. Unknown ids show "Account not found". See [Account page](#account-page). |
 | `/transactions` | `Transactions` | Paginated transaction browser with full-text search, account filter, category chips, date/amount sort. `?q=` seeds the search and `?account=<id>` the account filter. |
 | `/budget` | `Budget` | Zero-based envelope budget: income lines, envelope groups with live spent-vs-budgeted sliders, "left to budget" hero, period toggle (monthly/weekly/yearly), safe-to-spend, allocation donut, and a budget-vs-actual trend |
+| `/what-if` | `WhatIf` | What a purchase would do to your own numbers (in progress). So far: the average monthly surplus from your last full months of transactions, and a prompt to set up a Budget or add transactions when either is missing |
 | `/goals` | `Goals` | Savings goals grid with target progress, monthly contribution, and ETA |
 | `/scheduled` | `Subscriptions` | Scheduled payments, income and transfers: a List / Calendar toggle, account and type filters (kept in `?account=` / `?type=`) that apply to both views, each item's Auto badge and next due date, and the calendar's posted (tick) and skipped (hollow ring) markers. The component keeps its old name; `/subscriptions` redirects here. |
 | `/settings` | `Settings` | Theme, dark mode, custom transaction categories, exchange-rate editor, documentation link, password change, account deletion |
@@ -53,7 +54,7 @@ All routes require a valid session. The server returns `302 → /login` for unau
 
 `Shell.tsx` wraps every screen and renders:
 
-- **Sidebar** — navigation rail with links to the seven screens, the signed-in username at the bottom, and a Sign Out button. Uses `useMe()` to resolve the username from `GET /api/auth/me` on load.
+- **Sidebar** — navigation rail with links to the eight screens, the signed-in username at the bottom, and a Sign Out button. Uses `useMe()` to resolve the username from `GET /api/auth/me` on load.
 - **Header** — top bar with the current date, a greeting, a global search input, a dark-mode toggle, and an **+ Add** dropdown menu.
 
 The sidebar collapses to a bottom tab strip (`TabStrip.tsx`) on narrow viewports.
@@ -68,6 +69,7 @@ All API calls go through typed wrappers in `src/api/client.ts`. TanStack Query h
 | `useTransactions(filters)` | `GET /api/transactions` | 30 s |
 | `useGoals()` | `GET /api/goals` | 30 s |
 | `useBudget()` | `GET /api/budget` | default |
+| `useCashflowBaseline(months)` | `GET /api/cashflow/baseline` (`months` 3 or 6, default 3) | default |
 | `useRates()` | `GET /api/rates` | default |
 | `useSummary()` | `GET /api/summary` | 30 s |
 | `useProjections(months)` | `GET /api/projections` | default |

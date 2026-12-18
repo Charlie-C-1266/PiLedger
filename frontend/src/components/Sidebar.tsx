@@ -1,5 +1,5 @@
 import NavItem from "./NavItem";
-import { GridIcon, WalletIcon, ListIcon, BudgetIcon, FlagIcon, RepeatIcon, SettingsIcon, LogoMark } from "./icons";
+import { GridIcon, WalletIcon, ListIcon, BudgetIcon, WhatIfIcon, FlagIcon, RepeatIcon, SettingsIcon, LogoMark } from "./icons";
 import styles from "./Sidebar.module.css";
 
 interface Props {
@@ -21,6 +21,7 @@ export default function Sidebar({ compact, username }: Props) {
         <NavItem to="/accounts" icon={<WalletIcon />} label="Accounts" compact={compact} />
         <NavItem to="/transactions" icon={<ListIcon />} label="Transactions" compact={compact} />
         <NavItem to="/budget" icon={<BudgetIcon />} label="Budget" compact={compact} />
+        <NavItem to="/what-if" icon={<WhatIfIcon />} label="What if" compact={compact} />
         <NavItem to="/goals" icon={<FlagIcon />} label="Goals" compact={compact} />
         <NavItem to="/scheduled" icon={<RepeatIcon />} label="Scheduled" compact={compact} />
       </nav>
