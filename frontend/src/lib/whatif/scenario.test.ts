@@ -76,7 +76,7 @@ const ACCOUNTS: ScenarioAccount[] = [
 const CTX: ScenarioContext = {
   budget: BUDGET,
   accounts: ACCOUNTS,
-  baseline: { months_used: 3, avg_surplus: 40000 },
+  baseline: { months_used: 3, avg_surplus: 400 },
 };
 
 function inputs(patch: Partial<ScenarioInputs> = {}): ScenarioInputs {
@@ -433,7 +433,7 @@ describe("computeScenario: baseline", () => {
   it("goes negative, and starts negative, without comment", () => {
     const r = computeScenario(inputs(), {
       ...CTX,
-      baseline: { months_used: 2, avg_surplus: -5000 },
+      baseline: { months_used: 2, avg_surplus: -50 },
     });
     expect(r.baseline).toEqual({
       monthsUsed: 2,
