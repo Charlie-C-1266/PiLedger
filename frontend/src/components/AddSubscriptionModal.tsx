@@ -34,14 +34,26 @@ const NAME_EXAMPLE: Record<SubscriptionKind, string> = {
   transfer: "Savings pot",
 };
 
+/** A new item's starting values, e.g. from What if's Add as scheduled
+ * payment. Ignored when editing. */
+export interface SubscriptionPrefill {
+  name?: string;
+  amount?: number;
+  frequency?: Frequency;
+  startDate?: string;
+  endDate?: string;
+}
+
 interface Props {
   subscription?: Subscription;
+  prefill?: SubscriptionPrefill;
   onClose: () => void;
 }
 
 /** Add or edit a scheduled item: a payment, income, or a transfer between two
  * of your accounts. (Named after the `/api/subscriptions` resource it saves.) */
-export default function AddSubscriptionModal({ subscription, onClose }: Props) {
+export default function AddSubscriptionModal({ subscription, prefill, onClose }: Props) {
+  const start = subscription ? undefined : prefill;
   const editing = !!subscription;
   const { data: accounts } = useAccounts();
   const { data: categories } = useCategories();
@@ -53,18 +65,18 @@ export default function AddSubscriptionModal({ subscription, onClose }: Props) {
   const [kind, setKind] = useState<SubscriptionKind>(
     subscription?.kind ?? "expense"
   );
-  const [name, setName] = useState(subscription?.name ?? "");
+  const [name, setName] = useState(subscription?.name ?? start?.name ?? "");
   const [amount, setAmount] = useState(
-    subscription ? String(subscription.amount) : ""
+    subscription ? String(subscription.amount) : start?.amount ? String(start.amount) : ""
   );
   const [category, setCategory] = useState(subscription?.category ?? "");
   const [frequency, setFrequency] = useState<Frequency>(
-    subscription?.frequency ?? "monthly"
+    subscription?.frequency ?? start?.frequency ?? "monthly"
   );
   const [startDate, setStartDate] = useState(
-    subscription?.start_date ?? localIsoDate()
+    subscription?.start_date ?? start?.startDate ?? localIsoDate()
   );
-  const [endDate, setEndDate] = useState(subscription?.end_date ?? "");
+  const [endDate, setEndDate] = useState(subscription?.end_date ?? start?.endDate ?? "");
   const [color, setColor] = useState<string>(
     subscription?.color || ACCENT_OPTIONS[0]
   );

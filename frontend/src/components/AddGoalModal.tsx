@@ -9,26 +9,40 @@ import ModalActions from "./ModalActions";
 import type { Goal } from "../types";
 import styles from "./AddModal.module.css";
 
+/** A new goal's starting values, e.g. from What if's Save as goal. Ignored when editing. */
+export interface GoalPrefill {
+  name?: string;
+  target?: number;
+  monthly?: number;
+  accountId?: number | null;
+}
+
 interface Props {
   goal?: Goal;
+  prefill?: GoalPrefill;
   onClose: () => void;
 }
 
-export default function AddGoalModal({ goal, onClose }: Props) {
+export default function AddGoalModal({ goal, prefill, onClose }: Props) {
   const editing = !!goal;
   const { data: accounts } = useAccounts();
   const inv = useInvalidate();
 
-  const [name, setName] = useState(goal?.name ?? "");
-  const [target, setTarget] = useState(goal ? String(goal.target) : "");
+  const start = goal ? undefined : prefill;
+  const [name, setName] = useState(goal?.name ?? start?.name ?? "");
+  const [target, setTarget] = useState(
+    goal ? String(goal.target) : start?.target ? String(start.target) : ""
+  );
   const [saved, setSaved] = useState(
     goal && goal.account_id == null ? String(goal.saved) : ""
   );
   const [monthly, setMonthly] = useState(
-    goal && goal.monthly ? String(goal.monthly) : ""
+    goal && goal.monthly ? String(goal.monthly) : start?.monthly ? String(start.monthly) : ""
   );
   const [color, setColor] = useState<string>(goal?.color ?? ACCENT_OPTIONS[0]);
-  const [accountId, setAccountId] = useState<number | "">(goal?.account_id ?? "");
+  const [accountId, setAccountId] = useState<number | "">(
+    goal?.account_id ?? start?.accountId ?? ""
+  );
 
   const linked = accountId !== "";
 

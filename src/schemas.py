@@ -493,6 +493,24 @@ class BudgetEnvelopePatch(_In):
     sort_order: Optional[int] = Field(default=None, ge=0)
 
 
+class WhatIfReductionIn(_In):
+    """One envelope the user chose to take part of a What if cost from."""
+
+    envelope_id: Annotated[int, Field(ge=1)]
+    amount: Annotated[float, Field(gt=0, le=MAX_MONEY, allow_inf_nan=False)]
+
+
+class ApplyWhatIfIn(_In):
+    """Apply to Budget from What if: a new envelope for the purchase's monthly
+    cost, and the envelopes the user picked reduced by their amounts."""
+
+    group_id: Annotated[int, Field(ge=1)]
+    label: Annotated[str, Field(min_length=1, max_length=120)]
+    category: Annotated[str, Field(min_length=1, max_length=100)]
+    budgeted: Annotated[float, Field(gt=0, le=MAX_MONEY, allow_inf_nan=False)]
+    reductions: Annotated[list[WhatIfReductionIn], Field(max_length=100)] = []
+
+
 class PrefsPatch(_In):
     """Partial update — only fields present are written."""
 
@@ -907,6 +925,13 @@ class BudgetHistoryPoint(BaseModel):
     month: str  # "YYYY-MM"
     budgeted: float  # current total allocation (flat reference, not a snapshot)
     spent: float  # that month's spend across enveloped categories, in base currency
+
+
+class ApplyWhatIfOut(BaseModel):
+    """The envelope Apply to Budget created and the envelopes it reduced."""
+
+    envelope: BudgetEnvelopeOut
+    reduced: list[BudgetEnvelopeOut]
 
 
 class BudgetOut(BaseModel):

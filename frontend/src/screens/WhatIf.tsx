@@ -11,6 +11,7 @@ import ResultCard from "../components/whatif/ResultCard";
 import BudgetImpactCard from "../components/whatif/BudgetImpactCard";
 import AccountImpactCard from "../components/whatif/AccountImpactCard";
 import SalaryPanel from "../components/whatif/SalaryPanel";
+import ActionsCard from "../components/whatif/ActionsCard";
 import { DEFAULT_SALARY_PANEL, type SalaryPanelState } from "../lib/whatif/salaryNeeded";
 import { accountImpact } from "../lib/whatif/accountImpact";
 import { isDebtType } from "../lib/accountTypes";
@@ -168,6 +169,13 @@ export default function WhatIf() {
                 currency={currency}
               />
             )}
+            <ActionsCard
+              scenario={scenario}
+              form={shownForm}
+              budget={ctx.budget}
+              currency={currency}
+              onApplied={() => setForm(DEFAULT_FORM)}
+            />
           </div>
         </StaggerItem>
       )}

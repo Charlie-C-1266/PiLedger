@@ -360,3 +360,39 @@
   font-weight: 600;
   color: var(--pl-text);
 }
+
+/* Actions: the buttons that save something, only when clicked. */
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.action {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--pl-rule);
+  border-radius: 10px;
+  background: var(--pl-surface-alt);
+  color: var(--pl-text);
+  font: 600 14px/1.2 "Plus Jakarta Sans", sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+
+.action:hover {
+  border-color: var(--pl-accent);
+}
+
+.confirmList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 0 16px;
+  padding-left: 18px;
+  font: 500 13px/1.5 "Plus Jakarta Sans", sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--pl-text);
+}

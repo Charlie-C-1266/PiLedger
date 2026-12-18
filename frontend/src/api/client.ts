@@ -398,6 +398,20 @@ export const updateGroup = (
 export const deleteGroup = (id: number) =>
   del<{ ok: boolean }>(`/api/budget/groups/${id}`);
 
+/** What if's Apply to Budget, in one atomic call: a new envelope for the
+ * purchase's monthly cost, and each chosen envelope reduced by its amount. */
+export const applyWhatIf = (data: {
+  group_id: number;
+  label: string;
+  category: string;
+  budgeted: number;
+  reductions: { envelope_id: number; amount: number }[];
+}) =>
+  post<{ envelope: BudgetEnvelopeRow; reduced: BudgetEnvelopeRow[] }>(
+    "/api/budget/apply-what-if",
+    data
+  );
+
 export const createEnvelope = (data: {
   group_id: number;
   label: string;

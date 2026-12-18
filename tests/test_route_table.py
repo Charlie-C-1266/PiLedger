@@ -42,6 +42,7 @@ EXPECTED_ROUTES = {
     ("/api/budget/groups/{gid}", "PUT"),
     ("/api/budget/envelopes", "POST"),
     ("/api/budget/envelopes/{eid}", "DELETE"),
+    ("/api/budget/apply-what-if", "POST"),
     ("/api/budget/envelopes/{eid}", "PUT"),
     ("/api/budget/income", "POST"),
     ("/api/budget/income/{iid}", "DELETE"),

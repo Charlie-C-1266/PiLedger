@@ -61,4 +61,30 @@ describe("SegmentedControl", () => {
     await user.keyboard(" ");
     expect(onChange).toHaveBeenCalledWith("7D");
   });
+
+  it("is one tab stop, on the selected option", () => {
+    setup("30D");
+    const tabbable = screen
+      .getAllByRole("radio")
+      .filter((r) => r.getAttribute("tabindex") === "0")
+      .map((r) => r.textContent);
+    expect(tabbable).toEqual(["30D"]);
+  });
+
+  it("moves and selects with the arrow keys, wrapping, and Home / End", async () => {
+    const user = userEvent.setup();
+    const { onChange } = setup("30D");
+    const options = screen.getAllByRole("radio").map((r) => r.textContent);
+    const at = (label: string) => options.indexOf(label);
+
+    screen.getByRole("radio", { name: "30D" }).focus();
+    await user.keyboard("{ArrowRight}");
+    expect(onChange).toHaveBeenLastCalledWith(options[at("30D") + 1]);
+    await user.keyboard("{ArrowLeft}");
+    expect(onChange).toHaveBeenLastCalledWith(options[at("30D") - 1]);
+    await user.keyboard("{End}");
+    expect(onChange).toHaveBeenLastCalledWith(options[options.length - 1]);
+    await user.keyboard("{Home}");
+    expect(onChange).toHaveBeenLastCalledWith(options[0]);
+  });
 });
