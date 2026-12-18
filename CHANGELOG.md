@@ -15,6 +15,7 @@ Releases before the current cycle live in [CHANGELOG-ARCHIVE.md](CHANGELOG-ARCHI
 - New `GET /api/cashflow/baseline` endpoint: your average monthly income, spending and surplus over the last few full months, leaving out transfers between your own accounts and balance adjustments. It will feed the upcoming What if screen.
 - A What if screen in the navigation, after Budget. For now it shows your average monthly surplus over your last full months; describing a purchase comes in the next updates.
 - On What if, describe a purchase: its price, how you'd pay (now, by saving up, or monthly on finance) and, for a monthly cost, which Budget envelopes, Left to budget or savings account it would come from. The results arrive in the next update.
+- What if now shows the result: the monthly cost (per week, month or year), how long a save-up plan takes and what a finance plan repays in total, plus your average income, spending and surplus over 3 or 6 months and that surplus after the purchase.
 
 ### Changed
 

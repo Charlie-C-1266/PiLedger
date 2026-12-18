@@ -1,11 +1,13 @@
 import { useMemo, useRef, useState } from "react";
 import { useBudget } from "../hooks/useBudget";
 import { useAccounts } from "../hooks/useAccounts";
-import { useCashflowBaseline } from "../hooks/useCashflowBaseline";
+import { useCashflowBaseline, type BaselineWindow } from "../hooks/useCashflowBaseline";
 import { PageStagger, StaggerItem } from "../components/PageStagger";
 import BaselineCard from "../components/whatif/BaselineCard";
 import NoBudgetCard from "../components/whatif/NoBudgetCard";
 import InputsCard from "../components/whatif/InputsCard";
+import ResultCard from "../components/whatif/ResultCard";
+import type { Period } from "../components/budget/period";
 import {
   DEFAULT_FORM,
   followCost,
@@ -23,12 +25,15 @@ import styles from "./WhatIf.module.css";
  *
  * Everything typed lives here, in component state only: nothing is saved and
  * no amount goes in the URL. Each change recomputes the whole scenario.
- * The result and impact cards arrive in later phases (see the What if plan).
+ * The Budget and account impact cards arrive in later phases (see the What
+ * if plan).
  */
 export default function WhatIf() {
   const budget = useBudget();
   const accounts = useAccounts();
-  const baseline = useCashflowBaseline();
+  const [window, setWindow] = useState<BaselineWindow>(3);
+  const [period, setPeriod] = useState<Period>("monthly");
+  const baseline = useCashflowBaseline(window);
   const [form, setForm] = useState<WhatIfForm>(DEFAULT_FORM);
   const nextRowId = useRef(1);
 
@@ -100,7 +105,19 @@ export default function WhatIf() {
             {!hasBudget && <NoBudgetCard />}
           </div>
           <div className={styles.rail}>
-            <BaselineCard baseline={baseline.data} />
+            <ResultCard
+              scenario={scenario}
+              period={period}
+              onPeriodChange={setPeriod}
+              currency={currency}
+            />
+            <BaselineCard
+              baseline={baseline.data}
+              window={window}
+              onWindowChange={setWindow}
+              effect={scenario.baseline}
+              monthlyCostPence={scenario.monthlyCostPence}
+            />
           </div>
         </StaggerItem>
       )}

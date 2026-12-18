@@ -125,7 +125,9 @@ describe("What if inputs", () => {
     expect(price()).toHaveValue("");
     expect(screen.getByRole("radio", { name: "Pay now" })).toHaveAttribute("aria-checked", "true");
     const from = screen.getByLabelText("From");
-    const options = within(from).getAllByRole("option").map((o) => o.textContent);
+    const options = within(from)
+      .getAllByRole("option")
+      .map((o) => o.textContent);
     expect(options).toEqual(["Choose an account", "Current", "Easy Saver"]);
   });
 
@@ -142,8 +144,8 @@ describe("What if inputs", () => {
     expect(screen.getByLabelText(/deposit/i)).toBeInTheDocument();
     expect(screen.getByLabelText("APR (%)")).toBeInTheDocument();
     expect(screen.queryByLabelText("From")).not.toBeInTheDocument();
-    expect(screen.getByText("£100.00")).toBeInTheDocument();
-    expect(screen.getByText(/a month\.$/)).toBeInTheDocument();
+    const cost = screen.getByText(/a month\.$/);
+    expect(cost).toHaveTextContent("That’s £100.00 a month.");
   });
 
   it("saves by a date or by a set amount, starting from a savings account", async () => {
@@ -152,10 +154,11 @@ describe("What if inputs", () => {
     expect(screen.getByLabelText("Reach it by")).toHaveAttribute("placeholder", "MM-YYYY");
 
     const starting = screen.getByLabelText(/starting from/i);
-    expect(within(starting).getAllByRole("option").map((o) => o.textContent)).toEqual([
-      "Nothing saved yet",
-      "Easy Saver",
-    ]);
+    expect(
+      within(starting)
+        .getAllByRole("option")
+        .map((o) => o.textContent),
+    ).toEqual(["Nothing saved yet", "Easy Saver"]);
     await user.selectOptions(starting, "2");
     expect(screen.getByText("Blank uses Easy Saver's 4.5%.")).toBeInTheDocument();
 
@@ -172,7 +175,9 @@ describe("What if inputs", () => {
     const source = screen.getByLabelText("Source 1");
     expect(source).toHaveValue("");
     expect(screen.getByLabelText("Amount a month from source 1")).toHaveValue("100");
-    const options = within(source).getAllByRole("option").map((o) => o.textContent);
+    const options = within(source)
+      .getAllByRole("option")
+      .map((o) => o.textContent);
     expect(options).toEqual(["Choose a source", "Left to budget", "Groceries", "Easy Saver"]);
   });
 
@@ -210,9 +215,7 @@ describe("What if inputs", () => {
     const amount = screen.getByLabelText("Amount a month from source 1");
     await user.clear(amount);
     await user.type(amount, "130");
-    expect(
-      screen.getByText("£30.00 a month more than the cost is assigned."),
-    ).toBeInTheDocument();
+    expect(screen.getByText("£30.00 a month more than the cost is assigned.")).toBeInTheDocument();
   });
 
   it("removes a source", async () => {

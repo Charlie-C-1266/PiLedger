@@ -39,3 +39,44 @@
   font: 500 14px/1.6 "Plus Jakarta Sans", sans-serif;
   color: var(--pl-text-soft);
 }
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--pl-rule);
+}
+
+.rowItem {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font: 500 13px/1.5 "Plus Jakarta Sans", sans-serif;
+}
+
+.rowItem dt {
+  color: var(--pl-text-soft);
+}
+
+.rowItem dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--pl-text);
+}
+
+.note {
+  margin-top: 14px;
+  font: 400 12px/1.5 "Plus Jakarta Sans", sans-serif;
+  color: var(--pl-text-soft);
+}
