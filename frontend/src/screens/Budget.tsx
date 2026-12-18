@@ -15,6 +15,7 @@ import { AnimatePresence } from "motion/react";
 import { PageStagger, StaggerItem } from "../components/PageStagger";
 import type { BudgetEnvelope, BudgetGroup, BudgetIncome } from "../types";
 import styles from "./Budget.module.css";
+import { flexibleRemaining, groupSegments } from "../lib/budgetTotals";
 
 type GroupModal = { group?: BudgetGroup };
 type EnvModal = { envelope?: BudgetEnvelope; groupId?: number };
@@ -40,16 +41,7 @@ export default function Budget() {
     () => (data?.incomes ?? []).reduce((s, i) => s + i.amount, 0),
     [data]
   );
-  const segments = useMemo(
-    () =>
-      (data?.groups ?? []).map((g) => ({
-        id: g.id,
-        name: g.name,
-        color: g.color,
-        total: g.envelopes.reduce((s, e) => s + e.budgeted, 0),
-      })),
-    [data]
-  );
+  const segments = useMemo(() => groupSegments(data?.groups ?? []), [data]);
   const allocated = segments.reduce((s, g) => s + g.total, 0);
 
   const totalSpent = useMemo(
@@ -61,16 +53,7 @@ export default function Budget() {
     [data]
   );
   // Safe-to-spend draws only on flexible groups' remaining budget.
-  const flexRemaining = useMemo(
-    () =>
-      (data?.groups ?? [])
-        .filter((g) => g.flexible)
-        .reduce(
-          (s, g) => s + g.envelopes.reduce((a, e) => a + (e.budgeted - e.spent), 0),
-          0
-        ),
-    [data]
-  );
+  const flexRemaining = useMemo(() => flexibleRemaining(data?.groups ?? []), [data]);
   const hasFlexibleGroups = (data?.groups ?? []).some((g) => g.flexible);
   const envelopeCount = (data?.groups ?? []).reduce(
     (s, g) => s + g.envelopes.length,

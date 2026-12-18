@@ -1,8 +1,9 @@
+import type { ReactNode } from "react";
 import SegmentedControl from "../SegmentedControl";
 import { PERIODS, PERIOD_KEYS, type Period } from "../budget/period";
 import { useMoney } from "../../privacy/useMoney";
 import { addMonths } from "../../lib/whatif/finance";
-import type { ScenarioResult } from "../../lib/whatif/scenario";
+import type { ScenarioResult, SourceEffect } from "../../lib/whatif/scenario";
 import styles from "./Card.module.css";
 
 const PERIOD_OPTIONS = PERIOD_KEYS.map((k) => ({ value: k, label: PERIODS[k].label }));
@@ -26,17 +27,26 @@ interface Row {
   value: string;
 }
 
+interface Line {
+  key: string;
+  text: ReactNode;
+  /** The sum behind it, e.g. "£150 − £30 = £120". */
+  sum?: string;
+}
+
 /**
- * The headline figures for the purchase described: what it costs now, each
- * month, or over the life of a plan. A recurring cost can be shown per week,
- * month or year; totals are totals whatever the period. Figures only, with no
- * judgement of whether they're high or low.
+ * The headline for the purchase described. For a monthly cost, one line per
+ * source the user picked, before → after ("Groceries would go from £150 to
+ * £120 a month"), and how long a savings account would last. For pay now,
+ * what it would leave in the account. Then the facts for the way of paying.
+ * Figures only: a negative is shown as a negative, with no judgement.
  */
 export default function ResultCard({ scenario, period, onPeriodChange, currency }: Props) {
   const { fmt } = useMoney();
+  const factor = PERIODS[period].factor;
+  const per = PER[period];
   const money = (pence: number) => fmt(pence / 100, currency);
-  const perPeriod = (monthlyPence: number) =>
-    money(Math.round(monthlyPence * PERIODS[period].factor));
+  const scaled = (pence: number) => money(Math.round(pence * factor));
   const title = scenario.label || "The result";
 
   if (scenario.pricePence === 0) {
@@ -50,49 +60,119 @@ export default function ResultCard({ scenario, period, onPeriodChange, currency 
     );
   }
 
-  let big: string;
-  let caption: string;
-  let rows: Row[] = [];
   const recurring = scenario.monthlyCostPence > 0;
-
-  if (scenario.mode === "save" && scenario.save) {
-    const s = scenario.save;
-    if (s.months === 0) {
-      big = money(0);
-      caption = "to put aside: what you’ve already saved covers the price";
-    } else if (!Number.isFinite(s.months)) {
-      big = perPeriod(s.monthlyPence);
-      caption = `${PER[period]}, which doesn’t reach the price at this rate`;
-    } else {
-      big = perPeriod(s.monthlyPence);
-      caption = `${PER[period]} to save, reaching it in ${addMonths(s.months)}`;
+  const sourceLine = (s: SourceEffect): Line => {
+    if (s.kind === "savings") {
+      const at = `at ${scaled(s.amountPence)} ${per}`;
+      const text = !Number.isFinite(s.lastsMonths) ? (
+        <>
+          <strong>{s.name}</strong>&rsquo;s balance would last more than 50 years {at}
+        </>
+      ) : s.lastsMonths === 0 ? (
+        <>
+          <strong>{s.name}</strong>&rsquo;s balance would cover less than one month {at}
+        </>
+      ) : (
+        <>
+          <strong>{s.name}</strong> would last until {addMonths(s.lastsMonths)} ({s.lastsMonths}{" "}
+          {s.lastsMonths === 1 ? "month" : "months"}) {at}
+        </>
+      );
+      return { key: `savings:${s.accountId}`, text };
     }
-    rows = [
-      { label: "Price", value: money(scenario.pricePence) },
-      ...(s.startingPence > 0 ? [{ label: "Already saved", value: money(s.startingPence) }] : []),
-      { label: "Still to save", value: money(s.targetPence) },
-      ...(Number.isFinite(s.months) && s.months > 0
-        ? [
-            { label: "Months", value: String(s.months) },
-            { label: "Paid in", value: money(s.totalSavedPence) },
-            { label: `Interest earned at ${s.ratePct}%`, value: money(s.interestEarnedPence) },
-          ]
-        : []),
-    ];
-  } else if (scenario.mode === "monthly" && scenario.finance) {
-    const f = scenario.finance;
-    big = perPeriod(f.monthlyPence);
-    caption = `${PER[period]} for ${f.termMonths} ${f.termMonths === 1 ? "month" : "months"}, until ${addMonths(f.termMonths)}`;
-    rows = [
-      { label: "Price", value: money(scenario.pricePence) },
-      ...(f.depositPence > 0 ? [{ label: "Deposit", value: money(f.depositPence) }] : []),
-      { label: "Borrowed", value: money(f.principalPence) },
-      { label: "Total repayable", value: money(f.totalRepayablePence) },
-      { label: `Interest at ${f.aprPct}% APR`, value: money(f.totalInterestPence) },
-    ];
+    const name = s.kind === "unallocated" ? "Left to budget" : s.label;
+    return {
+      key: s.kind === "unallocated" ? "unallocated" : `envelope:${s.envelopeId}`,
+      text: (
+        <>
+          <strong>{name}</strong> would go from {scaled(s.beforePence)} to{" "}
+          <span className={s.afterPence < 0 ? styles.down : undefined}>{scaled(s.afterPence)}</span>{" "}
+          {per}
+        </>
+      ),
+      sum: `${scaled(s.beforePence)} − ${scaled(s.amountPence)} = ${scaled(s.afterPence)}`,
+    };
+  };
+
+  let lines: Line[] = [];
+  let prompt: string | null = null;
+  let rows: Row[] = [];
+
+  if (scenario.mode === "now") {
+    const p = scenario.payNow;
+    if (p) {
+      lines = [
+        {
+          key: "now",
+          text: (
+            <>
+              This would leave{" "}
+              <strong className={p.balanceAfterPence < 0 ? styles.down : undefined}>
+                {money(p.balanceAfterPence)}
+              </strong>{" "}
+              in {p.accountName}.
+            </>
+          ),
+          sum: `${money(p.balanceBeforePence)} − ${money(scenario.pricePence)} = ${money(p.balanceAfterPence)}`,
+        },
+      ];
+    } else {
+      prompt = "Choose the account it would come from to see what it would leave.";
+    }
+    rows = [{ label: "Price, paid in one go", value: money(scenario.pricePence) }];
   } else {
-    big = money(scenario.pricePence);
-    caption = "paid in one go";
+    if (scenario.mode === "save" && scenario.save?.months === 0) {
+      prompt = "What you’ve already saved covers the price, so there’s nothing to put aside.";
+    } else if (scenario.sources.length === 0) {
+      prompt = `Choose where the ${scaled(scenario.monthlyCostPence)} ${per} would come from under Paid from.`;
+    } else {
+      lines = scenario.sources.map(sourceLine);
+      if (scenario.unassignedPence > 0) {
+        lines.push({
+          key: "unassigned",
+          text: (
+            <>
+              {scaled(scenario.unassignedPence)} {per} isn&rsquo;t assigned to a source yet.
+            </>
+          ),
+        });
+      }
+    }
+
+    if (scenario.mode === "save" && scenario.save) {
+      const s = scenario.save;
+      const reached = Number.isFinite(s.months);
+      rows = [
+        ...(s.months > 0 ? [{ label: `To save ${per}`, value: scaled(s.monthlyPence) }] : []),
+        ...(reached && s.months > 0
+          ? [{ label: "Price reached", value: `${addMonths(s.months)} (${s.months} months)` }]
+          : []),
+        ...(!reached ? [{ label: "Price reached", value: "Not at this amount" }] : []),
+        { label: "Price", value: money(scenario.pricePence) },
+        ...(s.startingPence > 0 ? [{ label: "Already saved", value: money(s.startingPence) }] : []),
+        { label: "Still to save", value: money(s.targetPence) },
+        ...(reached && s.months > 0
+          ? [
+              { label: "Paid in", value: money(s.totalSavedPence) },
+              { label: `Interest earned at ${s.ratePct}%`, value: money(s.interestEarnedPence) },
+            ]
+          : []),
+      ];
+    } else if (scenario.finance) {
+      const f = scenario.finance;
+      rows = [
+        { label: `Payment ${per}`, value: scaled(f.monthlyPence) },
+        {
+          label: "Last payment",
+          value: `${addMonths(f.termMonths)} (${f.termMonths} ${f.termMonths === 1 ? "month" : "months"})`,
+        },
+        { label: "Price", value: money(scenario.pricePence) },
+        ...(f.depositPence > 0 ? [{ label: "Deposit", value: money(f.depositPence) }] : []),
+        { label: "Borrowed", value: money(f.principalPence) },
+        { label: "Total repayable", value: money(f.totalRepayablePence) },
+        { label: `Interest at ${f.aprPct}% APR`, value: money(f.totalInterestPence) },
+      ];
+    }
   }
 
   return (
@@ -110,10 +190,21 @@ export default function ResultCard({ scenario, period, onPeriodChange, currency 
           />
         )}
       </div>
-      <div className={styles.big} aria-live="polite">
-        {big}
+
+      <div aria-live="polite">
+        {prompt && <p className={styles.text}>{prompt}</p>}
+        {lines.length > 0 && (
+          <ul className={styles.headline}>
+            {lines.map((l) => (
+              <li key={l.key}>
+                <span className={styles.headlineText}>{l.text}</span>
+                {l.sum && <span className={styles.sum}>{l.sum}</span>}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
-      <div className={styles.caption}>{caption}</div>
+
       {rows.length > 0 && (
         <dl className={styles.rows}>
           {rows.map((r) => (
@@ -124,6 +215,11 @@ export default function ResultCard({ scenario, period, onPeriodChange, currency 
           ))}
         </dl>
       )}
+
+      <p className={styles.note}>
+        These figures are based on your PiLedger data and the assumptions shown. Whether this works
+        for you is your decision.
+      </p>
     </section>
   );
 }

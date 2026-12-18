@@ -130,3 +130,116 @@
   color: var(--pl-text-soft);
   text-align: right;
 }
+
+/* The result headline: one line per source, each with its sum underneath. */
+
+.headline {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.headline li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.headlineText {
+  font: 500 17px/1.45 "Plus Jakarta Sans", sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--pl-text);
+}
+
+.headlineText strong {
+  font-weight: 700;
+}
+
+.sum {
+  font: 500 12px/1.4 "Plus Jakarta Sans", sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--pl-text-soft);
+}
+
+/* Baseline: one row per month, so a one-off month stands out. */
+
+.months {
+  width: 100%;
+  margin-top: 14px;
+  border-collapse: collapse;
+  font: 500 12px/1.4 "Plus Jakarta Sans", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.months th,
+.months td {
+  padding: 5px 0;
+  text-align: right;
+  color: var(--pl-text-soft);
+}
+
+.months th:first-child {
+  text-align: left;
+}
+
+.months thead th {
+  font-weight: 600;
+  color: var(--pl-text-soft);
+}
+
+.months tbody th {
+  font-weight: 600;
+  color: var(--pl-text);
+}
+
+.months tbody tr + tr th,
+.months tbody tr + tr td {
+  border-top: 1px solid var(--pl-rule);
+}
+
+/* Budget allocation bar, as on the Budget screen, with the What if envelope hatched. */
+
+.bar {
+  display: flex;
+  height: 12px;
+  margin-top: 16px;
+  border-radius: 999px;
+  background: var(--pl-surface-alt);
+  overflow: hidden;
+}
+
+.barSegment {
+  height: 100%;
+}
+
+.barWhatIf,
+.legendSwatch {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--pl-text),
+    var(--pl-text) 3px,
+    transparent 3px,
+    transparent 6px
+  );
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font: 500 12px/1.4 "Plus Jakarta Sans", sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--pl-text-soft);
+}
+
+.legendSwatch {
+  flex: none;
+  width: 14px;
+  height: 10px;
+  border-radius: 3px;
+  border: 1px solid var(--pl-text-soft);
+}

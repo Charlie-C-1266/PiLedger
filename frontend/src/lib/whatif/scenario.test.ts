@@ -458,3 +458,65 @@ describe("computeScenario: inputs", () => {
     expect(r.monthlyCostPence).toBe(0);
   });
 });
+
+// BUDGET: income £2,600.50; allocated £1,400.25 (Bills £1,200, Everyday
+// £200.25); Left to budget £1,200.25. Safe to spend: flexible Everyday's
+// (150 − 80) + (50.25 − 10) = £110.25.
+describe("computeScenario: budget plan", () => {
+  it("adds the monthly cost as a What if envelope", () => {
+    const b = computeScenario(inputs(), CTX).budget!;
+    expect(b.incomePence).toBe(260050);
+    expect(b.whatIfPence).toBe(10000);
+    expect(b.leftBeforePence).toBe(120025);
+    expect(b.leftAfterPence).toBe(110025);
+    expect(b.safeToSpendBeforePence).toBe(11025);
+    expect(b.safeToSpendAfterPence).toBe(11025);
+    expect(b.groups).toEqual([
+      { id: 10, name: "Bills", color: "#000000", beforePence: 120000, afterPence: 120000 },
+      { id: 11, name: "Everyday", color: "#111111", beforePence: 20025, afterPence: 20025 },
+    ]);
+  });
+
+  it("reduces the picked envelopes and leaves savings out of the Budget", () => {
+    const b = computeScenario(
+      inputs({
+        sources: [
+          { kind: "envelope", envelopeId: 101, amount: 30 },
+          { kind: "savings", accountId: 2, amount: 20 },
+          { kind: "unallocated", amount: 50 },
+        ],
+      }),
+      CTX,
+    ).budget!;
+    expect(b.whatIfPence).toBe(8000);
+    expect(b.groups[1]).toMatchObject({ beforePence: 20025, afterPence: 17025 });
+    // £2,600.50 − (£1,200 + £170.25) − £80 = £1,150.25: the £50 from Left to budget.
+    expect(b.leftAfterPence).toBe(115025);
+    expect(b.safeToSpendAfterPence).toBe(8025);
+  });
+
+  it("doesn't change safe to spend for a fixed envelope", () => {
+    const b = computeScenario(
+      inputs({ sources: [{ kind: "envelope", envelopeId: 100, amount: 100 }] }),
+      CTX,
+    ).budget!;
+    expect(b.groups[0].afterPence).toBe(110000);
+    expect(b.safeToSpendAfterPence).toBe(11025);
+    expect(b.leftAfterPence).toBe(120025);
+  });
+
+  it("adds nothing to the Budget when savings cover the whole cost", () => {
+    const b = computeScenario(
+      inputs({ sources: [{ kind: "savings", accountId: 2, amount: 100 }] }),
+      CTX,
+    ).budget!;
+    expect(b.whatIfPence).toBe(0);
+    expect(b.leftAfterPence).toBe(b.leftBeforePence);
+  });
+
+  it("is null for pay now, with no monthly cost, or without a budget", () => {
+    expect(computeScenario(inputs({ mode: "now" }), CTX).budget).toBeNull();
+    expect(computeScenario(inputs({ price: 0 }), CTX).budget).toBeNull();
+    expect(computeScenario(inputs(), { ...CTX, budget: null }).budget).toBeNull();
+  });
+});
