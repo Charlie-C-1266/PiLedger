@@ -8,6 +8,9 @@ import type { Budget, CashflowBaseline } from "../types";
 vi.mock("../hooks/useBudget", () => ({ useBudget: vi.fn() }));
 vi.mock("../hooks/useAccounts", () => ({ useAccounts: vi.fn() }));
 vi.mock("../hooks/useCashflowBaseline", () => ({ useCashflowBaseline: vi.fn() }));
+vi.mock("../hooks/useAccountProjection", () => ({
+  useAccountProjection: vi.fn(() => ({ data: undefined, isPending: true, isError: false })),
+}));
 
 import WhatIf from "./WhatIf";
 import { useBudget } from "../hooks/useBudget";

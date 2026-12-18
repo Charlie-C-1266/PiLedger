@@ -243,3 +243,20 @@
   border-radius: 3px;
   border: 1px solid var(--pl-text-soft);
 }
+
+/* Account impact: a plain statement of a crossing, then the chart. */
+
+.fact {
+  margin-top: 12px;
+  font: 600 15px/1.5 "Plus Jakarta Sans", sans-serif;
+  color: var(--pl-text);
+}
+
+.chart {
+  margin-top: 14px;
+}
+
+.changeDate {
+  font-weight: 500;
+  color: var(--pl-text-soft);
+}

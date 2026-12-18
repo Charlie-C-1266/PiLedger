@@ -1,6 +1,7 @@
 import type { Account, Budget } from "../../types";
 import { contributionForGoal, monthsToSave, paymentForFinance } from "./finance";
 import { flexibleRemaining } from "../budgetTotals";
+import { isDebtType } from "../accountTypes";
 
 // Every figure the What if screen shows, as one pure function of what the
 // user typed and their own PiLedger data. The screen only renders this.
@@ -63,7 +64,8 @@ export interface BaselineInput {
 export type ScenarioAccount = Pick<
   Account,
   "id" | "name" | "current_balance" | "interest_rate" | "closed"
->;
+> &
+  Partial<Pick<Account, "type" | "currency">>;
 
 /** The user's own data the scenario works from. */
 export interface ScenarioContext {
@@ -103,6 +105,10 @@ export interface FinanceFigures {
 export interface PayNowFigures {
   accountId: number;
   accountName: string;
+  /** A credit or loan account, whose balance is what's owed: it rises by the price. */
+  owed: boolean;
+  /** The account's own currency, when known; its balances are in it. */
+  currency: string | null;
   balanceBeforePence: number;
   balanceAfterPence: number;
 }
@@ -290,11 +296,15 @@ function payNowFigures(inputs: ScenarioInputs, accounts: ScenarioAccount[]): Pay
   const account = openAccount(accounts, inputs.payFromAccountId);
   if (account === null) return null;
   const before = toPence(account.current_balance ?? 0);
+  const price = toPence(nonNegative(inputs.price));
+  const owed = account.type !== undefined && isDebtType(account.type);
   return {
     accountId: account.id,
     accountName: account.name,
+    owed,
+    currency: account.currency ?? null,
     balanceBeforePence: before,
-    balanceAfterPence: before - toPence(nonNegative(inputs.price)),
+    balanceAfterPence: owed ? before + price : before - price,
   };
 }
 

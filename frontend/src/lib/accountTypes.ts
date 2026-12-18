@@ -90,6 +90,11 @@ export function accountTypeLine(account: { type: string; subtype: string }): str
  * backend's `DEBT_TYPES`. */
 const DEBT_TYPES: readonly AccountType[] = ["credit", "loan"];
 
+/** True for credit and loan accounts, whose balance is what's owed. */
+export function isDebtType(type: AccountType): boolean {
+  return DEBT_TYPES.includes(type);
+}
+
 /**
  * The types an account of `type` can be switched to, itself included: those
  * on the same side, money held or money owed. Crossing over would flip what

@@ -4,6 +4,8 @@ import { PERIODS, PERIOD_KEYS, type Period } from "../budget/period";
 import { useMoney } from "../../privacy/useMoney";
 import { addMonths } from "../../lib/whatif/finance";
 import type { ScenarioResult, SourceEffect } from "../../lib/whatif/scenario";
+import type { DatedPence } from "../../lib/whatif/accountImpact";
+import { dayLong } from "../../lib/projection";
 import styles from "./Card.module.css";
 
 const PERIOD_OPTIONS = PERIOD_KEYS.map((k) => ({ value: k, label: PERIODS[k].label }));
@@ -20,6 +22,9 @@ interface Props {
   period: Period;
   onPeriodChange: (period: Period) => void;
   currency: string;
+  /** Pay now: the paying account's lowest balance (most owed, for a card or
+   * loan) over the next 30 days with the purchase, once its projection loads. */
+  next30?: DatedPence | null;
 }
 
 interface Row {
@@ -41,7 +46,13 @@ interface Line {
  * what it would leave in the account. Then the facts for the way of paying.
  * Figures only: a negative is shown as a negative, with no judgement.
  */
-export default function ResultCard({ scenario, period, onPeriodChange, currency }: Props) {
+export default function ResultCard({
+  scenario,
+  period,
+  onPeriodChange,
+  currency,
+  next30 = null,
+}: Props) {
   const { fmt } = useMoney();
   const factor = PERIODS[period].factor;
   const per = PER[period];
@@ -101,21 +112,41 @@ export default function ResultCard({ scenario, period, onPeriodChange, currency 
   if (scenario.mode === "now") {
     const p = scenario.payNow;
     if (p) {
+      const inAccount = (pence: number) => fmt(pence / 100, p.currency ?? currency);
+      const after = (
+        <strong className={!p.owed && p.balanceAfterPence < 0 ? styles.down : undefined}>
+          {inAccount(p.balanceAfterPence)}
+        </strong>
+      );
       lines = [
         {
           key: "now",
-          text: (
+          text: p.owed ? (
             <>
-              This would leave{" "}
-              <strong className={p.balanceAfterPence < 0 ? styles.down : undefined}>
-                {money(p.balanceAfterPence)}
-              </strong>{" "}
-              in {p.accountName}.
+              This would take what you owe on {p.accountName} to {after}.
+            </>
+          ) : (
+            <>
+              This would leave {after} in {p.accountName}.
             </>
           ),
-          sum: `${money(p.balanceBeforePence)} − ${money(scenario.pricePence)} = ${money(p.balanceAfterPence)}`,
+          sum: `${inAccount(p.balanceBeforePence)} ${p.owed ? "+" : "−"} ${inAccount(scenario.pricePence)} = ${inAccount(p.balanceAfterPence)}`,
         },
       ];
+      if (next30) {
+        lines.push({
+          key: "next30",
+          text: (
+            <>
+              {p.owed ? "Most owed" : "Lowest balance"} in the next 30 days:{" "}
+              <span className={!p.owed && next30.pence < 0 ? styles.down : undefined}>
+                {inAccount(next30.pence)}
+              </span>{" "}
+              on {dayLong(next30.date)}, with your scheduled payments.
+            </>
+          ),
+        });
+      }
     } else {
       prompt = "Choose the account it would come from to see what it would leave.";
     }
