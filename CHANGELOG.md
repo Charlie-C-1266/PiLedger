@@ -14,6 +14,7 @@ Releases before the current cycle live in [CHANGELOG-ARCHIVE.md](CHANGELOG-ARCHI
 - Groundwork for the upcoming What if screen: the purchase calculator and UK take-home pay engine from caniaffordthat now live in PiLedger (not visible in the app yet).
 - New `GET /api/cashflow/baseline` endpoint: your average monthly income, spending and surplus over the last few full months, leaving out transfers between your own accounts and balance adjustments. It will feed the upcoming What if screen.
 - A What if screen in the navigation, after Budget. For now it shows your average monthly surplus over your last full months; describing a purchase comes in the next updates.
+- On What if, describe a purchase: its price, how you'd pay (now, by saving up, or monthly on finance) and, for a monthly cost, which Budget envelopes, Left to budget or savings account it would come from. The results arrive in the next update.
 
 ### Changed
 
