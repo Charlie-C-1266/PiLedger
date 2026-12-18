@@ -19,7 +19,7 @@ Browser  ──HTTP──►  FastAPI (src/app.py — thin wiring + lifespan)
                     static/dist/  (React SPA build, served by the pages router + StaticFiles mount)
 ```
 
-**Backend:** Python 3.12, FastAPI, Uvicorn. The application source lives under `src/`. `app.py` is a thin (~150-line) wiring module: it constructs the FastAPI app, registers the request-ID and security-headers middleware, the 422→400 validation handler and the handlers that turn service errors into 404/400, calls `init()`, starts the auto-post timer in its lifespan, and includes every router. The HTTP handlers themselves live in per-resource routers under `routers/` (one `APIRouter` each: `auth`, `accounts`, `transactions`, `imports`, `dashboard`, `budget`, `goals`, `subscriptions`, `prefs`, `rates`, `categories`, `tokens`, `ops`, `pages`), and business logic shared between routers, or kept apart so it can be tested without HTTP, lives in `services/`:
+**Backend:** Python 3.12, FastAPI, Uvicorn. The application source lives under `src/`. `app.py` is a thin (~150-line) wiring module: it constructs the FastAPI app, registers the request-ID and security-headers middleware, the 422→400 validation handler and the handlers that turn service errors into 404/400, calls `init()`, starts the auto-post timer in its lifespan, and includes every router. The HTTP handlers themselves live in per-resource routers under `routers/` (one `APIRouter` each: `auth`, `accounts`, `transactions`, `imports`, `dashboard`, `budget`, `cashflow`, `goals`, `subscriptions`, `prefs`, `rates`, `categories`, `tokens`, `ops`, `pages`), and business logic shared between routers, or kept apart so it can be tested without HTTP, lives in `services/`:
 
 - `currency` — FX conversion into the base currency.
 - `accounts` — balance adjustment, the latest-balance lookups, and the account rules routers and the poster share: `require_account`, `require_open_account` and `require_transfer_accounts` (two different accounts of the user's, open where it matters, one currency).
@@ -29,6 +29,7 @@ Browser  ──HTTP──►  FastAPI (src/app.py — thin wiring + lifespan)
 - `posting` — turning scheduled items' due dates into real transactions, exactly once, via the `subscription_postings` log; also Post now, Skip and Undo.
 - `projection` — the per-account projected balance: a pure, database-free roll-forward through scheduled items and monthly AER interest, behind `GET /api/accounts/{id}/projection`.
 - `csv_import` and `import_matching` — CSV parsing, and matching import rows to transactions a schedule already posted.
+- `cashflow` — the What if screen's baseline: average monthly income, spending and surplus over recent full months, behind `GET /api/cashflow/baseline`.
 
 **Auto-post.** `autopost.py` decides when posting runs. `app.py`'s lifespan calls `autopost.start()` at startup, which runs a catch-up for every user (in a worker thread, awaited before the first request is served) and then starts a daily asyncio task that runs again at `PILEDGER_AUTOPOST_TIME` (server-local, default `00:05`). Shutdown cancels the task. The posting itself is `services/posting.post_due_for_everyone()`; runs are idempotent, so a run that overlaps `POST /api/subscriptions/post-due` can't post a date twice. `PILEDGER_AUTOPOST_TIME=off` skips both the catch-up and the timer (the test suite runs this way). The remaining modules are shared infrastructure: `schemas.py` (Pydantic request/response models), `auth.py` (password hashing + session lifecycle + `require_auth` dependency), `db.py` (connection context manager, the `write_transaction` helper, schema init/migrations, money helpers), `constants.py` (DB path, cookie flags, type aliases, API bounds), `security.py` (the defensive-headers middleware), and `limiter.py` (the shared rate limiter). Routers depend on these but never import `app`, so the dependency graph stays acyclic. The database is SQLite, accessed directly via the standard-library `sqlite3` module — no ORM.
 
@@ -61,8 +62,8 @@ piledger/
 ├── src/                   Application source (Python + frontend)
 │   ├── app.py             Backend — thin FastAPI wiring: middleware, exception handler, init(), lifespan, include_router calls
 │   ├── autopost.py        When auto-post runs: the startup catch-up and the daily timer
-│   ├── routers/           One APIRouter per resource (auth, accounts, transactions, imports, dashboard, budget, goals, subscriptions, prefs, rates, categories, tokens, ops, pages)
-│   ├── services/          Business logic shared across routers (currency, accounts, transactions, subscriptions, posting, projection, csv_import, import_matching)
+│   ├── routers/           One APIRouter per resource (auth, accounts, transactions, imports, dashboard, budget, cashflow, goals, subscriptions, prefs, rates, categories, tokens, ops, pages)
+│   ├── services/          Business logic shared across routers (currency, accounts, transactions, subscriptions, posting, projection, csv_import, import_matching, cashflow)
 │   ├── limiter.py         Shared slowapi Limiter instance (separate module so routers avoid importing app)
 │   ├── auth.py            Password hashing, session lifecycle, require_auth dependency
 │   ├── db.py              SQLite connection, init() + migrations, cents↔pounds helpers

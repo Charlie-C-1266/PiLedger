@@ -46,6 +46,7 @@ from routers import auth as auth_router
 from routers import (
     accounts,
     budget,
+    cashflow,
     categories,
     dashboard,
     goals,
@@ -142,6 +143,7 @@ app.include_router(transactions.router)
 app.include_router(imports.router)
 app.include_router(dashboard.router)
 app.include_router(budget.router)
+app.include_router(cashflow.router)
 app.include_router(goals.router)
 app.include_router(subscriptions.router)
 app.include_router(prefs.router)

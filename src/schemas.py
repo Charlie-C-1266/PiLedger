@@ -917,6 +917,22 @@ class BudgetOut(BaseModel):
     missing_rates: list[str]
 
 
+class CashflowMonthOut(BaseModel):
+    month: str  # "YYYY-MM"
+    income: float
+    spend: float
+
+
+class CashflowBaselineOut(BaseModel):
+    months_used: int
+    avg_income: float
+    avg_spend: float
+    avg_surplus: float
+    months: list[CashflowMonthOut]
+    base_currency: str
+    missing_rates: list[str]
+
+
 class CategoryIn(_In):
     name: Annotated[str, Field(min_length=1, max_length=100)]
 

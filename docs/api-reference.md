@@ -93,6 +93,20 @@ Read-only aggregate for the Budget screen:
 - `history[]` — last 6 months, oldest first, each `{month, budgeted, spent}` where `month` is `"YYYY-MM"`. `spent` is that month's actual spend across enveloped categories; `budgeted` is the *current* total allocation as a flat reference line (historical plans are not snapshotted). Empty when the user has no envelopes.
 - `base_currency` / `missing_rates` — mirror `/api/summary`: cross-currency spend is converted to the base currency, and any currency lacking a configured rate is listed in `missing_rates` (and falls back to a 1.0 rate rather than being dropped).
 
+## Cash flow
+
+The user's average monthly income, spending and surplus over recent full months, behind the What if screen's baseline card. Read-only; nothing is stored.
+
+| Method | Path | Body / Params | Response |
+|---|---|---|---|
+| `GET` | `/api/cashflow/baseline` | `?months=` 1–12 (default 3) | `{months_used, avg_income, avg_spend, avg_surplus, months[], base_currency, missing_rates}` — see below. `400` for `months` outside 1–12. |
+
+- **Months:** the `months` full calendar months (UTC) before the current one. The month of the user's first transaction on a counted account is treated as part-recorded and left out, so `months_used` can be fewer than asked for, and is `0` (with every average `0` and `months` empty) until one full month is recorded.
+- **Accounts:** open `current`, `savings` and `credit` accounts. Loan and investment accounts, and closed accounts, are left out.
+- **Transactions:** positive amounts are income and negative ones spending. Both legs of a transfer between the user's own accounts (those with a `transfer_id`) and Balance adjustments are left out. Transfers imported from bank CSVs usually have no `transfer_id`, so they count on both sides: the surplus still nets out, but income and spending read high.
+- `months[]` — oldest first, each `{month, income, spend}` with `month` as `"YYYY-MM"` and `spend` positive. Averages are over `months_used` and in pounds of the base currency; `avg_surplus` is `avg_income − avg_spend` and can be negative.
+- `base_currency` / `missing_rates` — as on `/api/budget`: amounts convert at today's rates, and a currency lacking a rate counts 1:1 and is listed.
+
 ## Transactions
 
 Transaction records linked to an account. Creating or deleting a transaction automatically adjusts the account's latest balance snapshot via a new `balance_history` entry. Updating a transaction's `amount` or `account_id` also triggers a balance correction.
