@@ -346,22 +346,31 @@ describe("payslipIntoPension", () => {
       ]),
     ];
 
+    // ~314,000 cases: collected and asserted once, because an `expect` per
+    // case took this past the 5s test timeout under CI's coverage run.
+    const mismatches: string[] = [];
+    let checked = 0;
     for (const arrangement of ["sacrifice", "netpay"] as const) {
       for (const percent of [3, 5, 8, 10]) {
         for (const loan of loans) {
+          const profile = {
+            ...loan,
+            pension: percentPension(arrangement, percent),
+          } as PayProfile;
           for (let gross = 5000; gross <= 150_000; gross += 37) {
-            const profile = {
-              ...loan,
-              pension: percentPension(arrangement, percent),
-            } as PayProfile;
             const { pot, line } = potAndLine(gross, profile);
-            expect(pot, `£${gross}, ${percent}% ${arrangement}, ${String(loan.studentPlan)}`).toBe(
-              line,
-            );
+            checked++;
+            if (pot !== line) {
+              mismatches.push(
+                `£${gross}, ${percent}% ${arrangement}, ${String(loan.studentPlan)}${loan.postgradLoan ? " + PGL" : ""}: pot ${pot}, line ${line}`,
+              );
+            }
           }
         }
       }
     }
+    expect(checked).toBeGreaterThan(300_000);
+    expect(mismatches).toEqual([]);
   });
 
   it("agrees on the cases the old note got wrong", () => {
