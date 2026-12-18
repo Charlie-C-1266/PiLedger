@@ -12,6 +12,7 @@ Releases before the current cycle live in [CHANGELOG-ARCHIVE.md](CHANGELOG-ARCHI
 ### Added
 
 - Groundwork for the upcoming What if screen: the purchase calculator and UK take-home pay engine from caniaffordthat now live in PiLedger (not visible in the app yet).
+- New `GET /api/cashflow/baseline` endpoint: your average monthly income, spending and surplus over the last few full months, leaving out transfers between your own accounts and balance adjustments. It will feed the upcoming What if screen.
 
 ### Changed
 

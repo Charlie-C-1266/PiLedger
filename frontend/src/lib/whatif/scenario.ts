@@ -7,8 +7,8 @@ import { contributionForGoal, monthsToSave, paymentForFinance } from "./finance"
 // Numbers, not verdicts: nothing here says whether a result is good or bad.
 // A figure that goes negative is just negative.
 //
-// Money: the API hands over pounds (`Budget`, `Account`) and the cash-flow
-// baseline hands over pence. Everything this module returns is integer pence.
+// Money: the API hands over pounds (`Budget`, `Account`, the cash-flow
+// baseline). Everything this module returns is integer pence.
 // The formulas in finance.ts work in pounds, so each figure is converted on
 // the way in and rounded to the penny once on the way out. A monthly payment
 // is rounded to the penny; totals (total repayable, total interest) are worked
@@ -53,7 +53,7 @@ export interface ScenarioInputs {
   sources: FundingSource[];
 }
 
-/** The parts of `GET /api/cashflow/baseline` the scenario uses. Pence, base currency. */
+/** The parts of `GET /api/cashflow/baseline` the scenario uses. Pounds, base currency. */
 export interface BaselineInput {
   months_used: number;
   avg_surplus: number;
@@ -354,8 +354,8 @@ export function computeScenario(inputs: ScenarioInputs, ctx: ScenarioContext): S
     ctx.baseline && ctx.baseline.months_used > 0
       ? {
           monthsUsed: ctx.baseline.months_used,
-          surplusBeforePence: ctx.baseline.avg_surplus,
-          surplusAfterPence: ctx.baseline.avg_surplus - monthlyCostPence,
+          surplusBeforePence: toPence(ctx.baseline.avg_surplus),
+          surplusAfterPence: toPence(ctx.baseline.avg_surplus) - monthlyCostPence,
         }
       : null;
 
