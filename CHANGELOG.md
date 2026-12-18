@@ -37,6 +37,7 @@ Releases before the current cycle live in [CHANGELOG-ARCHIVE.md](CHANGELOG-ARCHI
 - A closed account no longer accepts balance updates, which used to add a Balance adjustment to it; closing an account and entering its final balance in one save still works.
 - A new scheduled item now starts on today's date in your timezone; just after midnight in a timezone ahead of UTC (such as UK summer time) it used to default to yesterday.
 - Editing a transaction without changing its amount or account no longer adds two redundant entries to the account's balance history.
+- Savings projections cards no longer overflow with large balances: the 1, 2 and 5-year figures always fit in full, side by side on wider cards and stacked on narrow ones.
 
 ## [3.4.0] — 2026-10-28
 
