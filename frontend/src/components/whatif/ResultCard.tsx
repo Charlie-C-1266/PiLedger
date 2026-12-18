@@ -6,6 +6,7 @@ import { addMonths } from "../../lib/whatif/finance";
 import type { ScenarioResult, SourceEffect } from "../../lib/whatif/scenario";
 import type { DatedPence } from "../../lib/whatif/accountImpact";
 import { dayLong } from "../../lib/projection";
+import { resultSummary } from "../../lib/whatif/summary";
 import styles from "./Card.module.css";
 
 const PERIOD_OPTIONS = PERIOD_KEYS.map((k) => ({ value: k, label: PERIODS[k].label }));
@@ -208,6 +209,7 @@ export default function ResultCard({
 
   return (
     <section className={styles.card} aria-labelledby="whatif-result">
+      <p className="sr-only">{resultSummary(scenario, money)}</p>
       <div className={styles.head}>
         <h2 id="whatif-result" className={styles.eyebrow}>
           {title}

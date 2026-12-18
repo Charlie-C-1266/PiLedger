@@ -85,6 +85,7 @@ The envelope budget: manual income lines, envelope groups, and the envelopes ins
 | `POST` | `/api/budget/envelopes` | `{group_id, label, category, budgeted?}` | Created envelope `{id, group_id, label, category, budgeted, sort_order}` (no `spent`). `group_id` must be an owned group (`404` otherwise); `category` must be a known category for the user — a default or one of their custom categories (`422` otherwise); the category must not already be enveloped (`409` — `UNIQUE(user_id, category)`). |
 | `PUT` | `/api/budget/envelopes/{id}` | `{group_id?, label?, category?, budgeted?, sort_order?}` | Updated envelope. Same ownership / category-exists / uniqueness checks; `group_id` can move it to another owned group. `404` if not owned. |
 | `DELETE` | `/api/budget/envelopes/{id}` | — | `{ok}`. `404` if not owned. |
+| `POST` | `/api/budget/apply-what-if` | `{group_id, label, category, budgeted, reductions: [{envelope_id, amount}]}` | `201` `{envelope, reduced[]}` (envelope rows as above). What if's Apply to Budget, in one write transaction: creates an envelope for the purchase's monthly cost (`budgeted` > 0) in an owned group and takes each `amount` (> 0) off its envelope; the same envelope listed twice is reduced by the sum. Every rule is checked before anything is written, so a refused request changes nothing: `404` if the group or an envelope isn't owned; `400` if the category doesn't exist or is already enveloped, or a reduction is more than the envelope holds. |
 
 Read-only aggregate for the Budget screen:
 

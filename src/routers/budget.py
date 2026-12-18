@@ -20,6 +20,8 @@ from constants import DEFAULT_CATEGORIES, DEFAULT_CURRENCY
 from db import db, from_cents, to_cents
 from auth import require_auth
 from schemas import (
+    ApplyWhatIfIn,
+    ApplyWhatIfOut,
     BudgetEnvelopeDetailOut,
     BudgetEnvelopeIn,
     BudgetEnvelopeOut,
@@ -35,6 +37,7 @@ from schemas import (
     BudgetOut,
     OkOut,
 )
+from services.budget import Reduction, apply_what_if
 from services.currency import convert_to_base, load_rates, user_base_currency
 
 router = APIRouter(tags=["budget"])
@@ -468,3 +471,42 @@ def delete_envelope(eid: int, uid: int = Depends(require_auth)) -> OkOut:
         conn.execute("DELETE FROM budget_envelope WHERE id=?", (eid,))
         conn.commit()
     return OkOut(ok=True)
+
+
+@router.post(
+    "/api/budget/apply-what-if", status_code=201, response_model=ApplyWhatIfOut
+)
+def apply_what_if_to_budget(
+    data: ApplyWhatIfIn, uid: int = Depends(require_auth)
+) -> ApplyWhatIfOut:
+    """What if's Apply to Budget, in one atomic call: create an envelope for
+    the purchase's monthly cost in one of the user's groups, and take each
+    chosen envelope's amount off its budget.
+
+    404 when the group or an envelope isn't the user's; 400 when the category
+    doesn't exist or is already enveloped, or a reduction is more than the
+    envelope holds. Nothing is written unless every check passes.
+    """
+    with db() as conn:
+        applied = apply_what_if(
+            conn,
+            uid,
+            group_id=data.group_id,
+            label=data.label,
+            category=data.category,
+            budgeted_cents=to_cents(data.budgeted),
+            reductions=[
+                Reduction(r.envelope_id, to_cents(r.amount)) for r in data.reductions
+            ],
+        )
+        envelope = conn.execute(
+            "SELECT * FROM budget_envelope WHERE id=?", (applied.envelope_id,)
+        ).fetchone()
+        reduced = [
+            conn.execute("SELECT * FROM budget_envelope WHERE id=?", (eid,)).fetchone()
+            for eid in applied.reduced_ids
+        ]
+    return ApplyWhatIfOut(
+        envelope=_envelope_to_out(envelope),
+        reduced=[_envelope_to_out(row) for row in reduced],
+    )

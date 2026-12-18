@@ -20,9 +20,11 @@ Releases before the current cycle live in [CHANGELOG-ARCHIVE.md](CHANGELOG-ARCHI
 - What if's result now leads with each source before and after ("Groceries would go from £150 to £120 a month", how long a savings account would last) or, for pay now, what it would leave in the account, with the sum shown. The Budget card adds the allocation bar with the purchase hatched in, Left to budget and Safe to spend before and after, and a link to Budget; the baseline card lists each month's income and spending.
 - For pay now, What if shows the paying account's projection with the purchase taken today: balances at 1, 3, 6 and 12 months before and after, the lowest point (lowest in the next 30 days in the result too), and the day it would go below your own Warn me below level. Paying by credit card now shows what you'd owe going up.
 - What if has a salary panel: how much more take-home, and roughly how much more gross salary, would cover a monthly cost without changing your Budget, allowing for a student loan and pension, with its assumptions and GOV.UK sources alongside.
+- What if can now be used: Apply to Budget adds the purchase as an envelope and reduces the envelopes you chose, all at once after showing exactly what will change; Save as goal and Add as scheduled payment open those forms filled in. Nothing is saved unless you click one.
 
 ### Changed
 
+- Segmented controls (such as the period and payment-mode toggles) now move and select with the arrow keys, Home and End, and take a single Tab stop.
 - The app loads faster: each screen's code now downloads when it's first needed (the rest are fetched in the background), and the charting library only loads on screens that draw charts.
 - `start.sh` now runs from the `.venv/` that `uv sync` creates, falling back to a pip-made `venv/`, so a second virtualenv is no longer needed.
 

@@ -30,6 +30,7 @@ Browser  ──HTTP──►  FastAPI (src/app.py — thin wiring + lifespan)
 - `projection` — the per-account projected balance: a pure, database-free roll-forward through scheduled items and monthly AER interest, behind `GET /api/accounts/{id}/projection`.
 - `csv_import` and `import_matching` — CSV parsing, and matching import rows to transactions a schedule already posted.
 - `cashflow` — the What if screen's baseline: average monthly income, spending and surplus over recent full months, behind `GET /api/cashflow/baseline`.
+- `budget` — Budget changes that span several rows: What if's Apply to Budget adds an envelope and reduces the chosen ones in one `write_transaction`, checking every rule first, behind `POST /api/budget/apply-what-if`.
 
 **Auto-post.** `autopost.py` decides when posting runs. `app.py`'s lifespan calls `autopost.start()` at startup, which runs a catch-up for every user (in a worker thread, awaited before the first request is served) and then starts a daily asyncio task that runs again at `PILEDGER_AUTOPOST_TIME` (server-local, default `00:05`). Shutdown cancels the task. The posting itself is `services/posting.post_due_for_everyone()`; runs are idempotent, so a run that overlaps `POST /api/subscriptions/post-due` can't post a date twice. `PILEDGER_AUTOPOST_TIME=off` skips both the catch-up and the timer (the test suite runs this way). The remaining modules are shared infrastructure: `schemas.py` (Pydantic request/response models), `auth.py` (password hashing + session lifecycle + `require_auth` dependency), `db.py` (connection context manager, the `write_transaction` helper, schema init/migrations, money helpers), `constants.py` (DB path, cookie flags, type aliases, API bounds), `security.py` (the defensive-headers middleware), and `limiter.py` (the shared rate limiter). Routers depend on these but never import `app`, so the dependency graph stays acyclic. The database is SQLite, accessed directly via the standard-library `sqlite3` module — no ORM.
 
@@ -63,7 +64,7 @@ piledger/
 │   ├── app.py             Backend — thin FastAPI wiring: middleware, exception handler, init(), lifespan, include_router calls
 │   ├── autopost.py        When auto-post runs: the startup catch-up and the daily timer
 │   ├── routers/           One APIRouter per resource (auth, accounts, transactions, imports, dashboard, budget, cashflow, goals, subscriptions, prefs, rates, categories, tokens, ops, pages)
-│   ├── services/          Business logic shared across routers (currency, accounts, transactions, subscriptions, posting, projection, csv_import, import_matching, cashflow)
+│   ├── services/          Business logic shared across routers (currency, accounts, transactions, subscriptions, posting, projection, csv_import, import_matching, cashflow, budget)
 │   ├── limiter.py         Shared slowapi Limiter instance (separate module so routers avoid importing app)
 │   ├── auth.py            Password hashing, session lifecycle, require_auth dependency
 │   ├── db.py              SQLite connection, init() + migrations, cents↔pounds helpers

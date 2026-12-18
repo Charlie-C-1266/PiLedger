@@ -18,6 +18,7 @@ A self-hosted personal finance dashboard for tracking current, savings, and loan
 - **Balance history** — timestamped snapshots with step-line charts over selectable time windows
 - **Savings projections** — each savings account's balance projected 1, 2, and 5 years ahead from its interest and scheduled transfers
 - **Envelope budget** — income sources, fixed and flexible spending groups, per-category envelopes with live actual-vs-budgeted tracking, and a safe-to-spend figure for discretionary spend
+- **What if** — describe a purchase (pay now, save up or pay monthly) and see what it would do to your own Budget, account balances and average surplus, plus the salary that would cover it; numbers only, never a verdict. Apply it to your Budget, save it as a goal or add it as a scheduled payment only when you choose
 - **Multi-currency** — user-selected base currency with manual exchange rates; net-worth totals convert automatically
 - **Net-worth control** — accounts can be set aside from the net-worth headline (e.g. pension, investment) so the overview figure stays actionable
 - **Per-user isolation** — every query is scoped to the authenticated user; multi-tenant by default
