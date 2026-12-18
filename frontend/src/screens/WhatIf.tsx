@@ -1,9 +1,19 @@
+import { useMemo, useRef, useState } from "react";
 import { useBudget } from "../hooks/useBudget";
 import { useAccounts } from "../hooks/useAccounts";
 import { useCashflowBaseline } from "../hooks/useCashflowBaseline";
 import { PageStagger, StaggerItem } from "../components/PageStagger";
 import BaselineCard from "../components/whatif/BaselineCard";
 import NoBudgetCard from "../components/whatif/NoBudgetCard";
+import InputsCard from "../components/whatif/InputsCard";
+import {
+  DEFAULT_FORM,
+  followCost,
+  newSourceRow,
+  toScenarioInputs,
+  type WhatIfForm,
+} from "../lib/whatif/form";
+import { computeScenario, type ScenarioContext } from "../lib/whatif/scenario";
 import styles from "./WhatIf.module.css";
 
 /**
@@ -11,13 +21,42 @@ import styles from "./WhatIf.module.css";
  * your Budget, your accounts and your average monthly surplus. It shows the
  * effect and never judges it.
  *
- * This is the screen's frame and data: the inputs, result and impact cards
- * arrive in later phases (see the What if plan).
+ * Everything typed lives here, in component state only: nothing is saved and
+ * no amount goes in the URL. Each change recomputes the whole scenario.
+ * The result and impact cards arrive in later phases (see the What if plan).
  */
 export default function WhatIf() {
   const budget = useBudget();
   const accounts = useAccounts();
   const baseline = useCashflowBaseline();
+  const [form, setForm] = useState<WhatIfForm>(DEFAULT_FORM);
+  const nextRowId = useRef(1);
+
+  const openAccounts = useMemo(
+    () => (accounts.data ?? []).filter((a) => !a.closed),
+    [accounts.data],
+  );
+  const ctx = useMemo<ScenarioContext>(
+    () => ({
+      budget: budget.data ?? null,
+      accounts: openAccounts,
+      baseline: baseline.data ?? null,
+    }),
+    [budget.data, openAccounts, baseline.data],
+  );
+  // The monthly cost doesn't depend on where it's paid from, so work it out
+  // first, then let a lone untouched "Paid from" row follow it.
+  const costPence = computeScenario(toScenarioInputs(form), ctx).monthlyCostPence;
+  const shownForm = followCost(form, costPence);
+  const scenario = computeScenario(toScenarioInputs(shownForm), ctx);
+  const currency = budget.data?.base_currency ?? baseline.data?.base_currency ?? "GBP";
+
+  const update = (patch: Partial<WhatIfForm>) => setForm({ ...shownForm, ...patch });
+  const addSource = () =>
+    setForm({
+      ...shownForm,
+      sources: [...shownForm.sources, newSourceRow(nextRowId.current++, scenario.unassignedPence)],
+    });
 
   const isLoading = budget.isLoading || accounts.isLoading || baseline.isLoading;
   const isError = budget.isError || accounts.isError || baseline.isError;
@@ -48,7 +87,18 @@ export default function WhatIf() {
 
       {!isLoading && !isError && baseline.data && (
         <StaggerItem className={styles.layout}>
-          <div className={styles.left}>{!hasBudget && <NoBudgetCard />}</div>
+          <div className={styles.left}>
+            <InputsCard
+              form={shownForm}
+              onChange={update}
+              onAddSource={addSource}
+              accounts={openAccounts}
+              budget={ctx.budget}
+              scenario={scenario}
+              currency={currency}
+            />
+            {!hasBudget && <NoBudgetCard />}
+          </div>
           <div className={styles.rail}>
             <BaselineCard baseline={baseline.data} />
           </div>
