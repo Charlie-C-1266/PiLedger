@@ -1,0 +1,67 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.title {
+  font: 700 28px/1.1 "Plus Jakarta Sans", sans-serif;
+  letter-spacing: -0.6px;
+  color: var(--pl-text);
+}
+
+.lead {
+  max-width: 560px;
+  font: 500 14px/1.6 "Plus Jakarta Sans", sans-serif;
+  color: var(--pl-text-soft);
+}
+
+.status {
+  padding: 40px;
+  text-align: center;
+  background: var(--pl-surface);
+  border-radius: 18px;
+  box-shadow: var(--pl-shadow);
+  font: 500 14px/1.6 "Plus Jakarta Sans", sans-serif;
+  color: var(--pl-text-soft);
+}
+
+/* Two-column layout, as on Budget: content + sticky right rail; one column below 900px. */
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 20px;
+  align-items: start;
+}
+
+.left {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  position: sticky;
+  top: 20px;
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .rail {
+    position: static;
+  }
+}

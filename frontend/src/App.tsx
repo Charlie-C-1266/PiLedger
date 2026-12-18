@@ -8,6 +8,7 @@ import {
   AccountPage,
   Transactions,
   Budget,
+  WhatIf,
   Goals,
   Subscriptions,
   Settings,
@@ -46,6 +47,7 @@ export default function App() {
           <Route path="/accounts/:id" element={<AccountPage />} />
           <Route path="/transactions" element={<Transactions />} />
           <Route path="/budget" element={<Budget />} />
+          <Route path="/what-if" element={<WhatIf />} />
           <Route path="/goals" element={<Goals />} />
           <Route path="/scheduled" element={<Subscriptions />} />
           <Route path="/settings" element={<Settings />} />

@@ -24,6 +24,7 @@ vi.mock("./screens/Overview", () => ({ default: () => <div>overview-screen</div>
 vi.mock("./screens/Accounts", () => ({ default: () => <div>accounts-screen</div> }));
 vi.mock("./screens/Transactions", () => ({ default: () => <div>transactions-screen</div> }));
 vi.mock("./screens/Budget", () => ({ default: () => <div>budget-screen</div> }));
+vi.mock("./screens/WhatIf", () => ({ default: () => <div>what-if-screen</div> }));
 vi.mock("./screens/Goals", () => ({ default: () => <div>goals-screen</div> }));
 vi.mock("./screens/Subscriptions", async () => {
   const rrd = await vi.importActual<typeof import("react-router-dom")>(
@@ -61,6 +62,7 @@ describe("App routing", () => {
     ["/accounts", "accounts-screen"],
     ["/transactions", "transactions-screen"],
     ["/budget", "budget-screen"],
+    ["/what-if", "what-if-screen"],
     ["/goals", "goals-screen"],
     ["/scheduled", "scheduled-screen"],
     ["/settings", "settings-screen"],

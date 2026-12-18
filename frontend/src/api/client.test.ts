@@ -159,6 +159,14 @@ describe("range / window query params", () => {
     expect(fetchMock).toHaveBeenCalledWith("/api/history/all?days=90", undefined);
   });
 
+  it("defaults the cash-flow baseline to 3 months and passes 6", async () => {
+    fetchMock.mockResolvedValue(okJson({}));
+    await api.getCashflowBaseline();
+    expect(fetchMock).toHaveBeenCalledWith("/api/cashflow/baseline?months=3", undefined);
+    await api.getCashflowBaseline(6);
+    expect(fetchMock).toHaveBeenCalledWith("/api/cashflow/baseline?months=6", undefined);
+  });
+
   it("defaults the projection horizon to 24 months", async () => {
     fetchMock.mockResolvedValue(okJson([]));
     await api.getProjections();

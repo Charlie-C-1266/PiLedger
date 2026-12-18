@@ -420,6 +420,26 @@ export interface Budget {
   missing_rates: Currency[];
 }
 
+/** One full month in the cash-flow baseline. Pounds, base currency; `spend` is positive. */
+export interface CashflowMonth {
+  month: string; // "YYYY-MM"
+  income: number;
+  spend: number;
+}
+
+/** `GET /api/cashflow/baseline`: average monthly income, spending and surplus
+ * over recent full months, in pounds of the base currency. `months_used` is 0
+ * (and every average 0) until a full month of history exists. */
+export interface CashflowBaseline {
+  months_used: number;
+  avg_income: number;
+  avg_spend: number;
+  avg_surplus: number;
+  months: CashflowMonth[];
+  base_currency: Currency;
+  missing_rates: Currency[];
+}
+
 export interface Token {
   id: number;
   name: string;
