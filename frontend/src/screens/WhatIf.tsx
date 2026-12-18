@@ -10,6 +10,8 @@ import InputsCard from "../components/whatif/InputsCard";
 import ResultCard from "../components/whatif/ResultCard";
 import BudgetImpactCard from "../components/whatif/BudgetImpactCard";
 import AccountImpactCard from "../components/whatif/AccountImpactCard";
+import SalaryPanel from "../components/whatif/SalaryPanel";
+import { DEFAULT_SALARY_PANEL, type SalaryPanelState } from "../lib/whatif/salaryNeeded";
 import { accountImpact } from "../lib/whatif/accountImpact";
 import { isDebtType } from "../lib/accountTypes";
 import type { Period } from "../components/budget/period";
@@ -38,6 +40,7 @@ export default function WhatIf() {
   const [period, setPeriod] = useState<Period>("monthly");
   const baseline = useCashflowBaseline(window);
   const [form, setForm] = useState<WhatIfForm>(DEFAULT_FORM);
+  const [pay, setPay] = useState<SalaryPanelState>(DEFAULT_SALARY_PANEL);
   const nextRowId = useRef(1);
 
   const openAccounts = useMemo(
@@ -156,6 +159,15 @@ export default function WhatIf() {
               effect={scenario.baseline}
               monthlyCostPence={scenario.monthlyCostPence}
             />
+            {scenario.monthlyCostPence > 0 && (
+              <SalaryPanel
+                state={pay}
+                onChange={(patch) => setPay({ ...pay, ...patch })}
+                monthlyCostPence={scenario.monthlyCostPence}
+                budgetIncome={(budget.data?.incomes ?? []).reduce((s, i) => s + i.amount, 0)}
+                currency={currency}
+              />
+            )}
           </div>
         </StaggerItem>
       )}

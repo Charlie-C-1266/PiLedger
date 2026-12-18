@@ -19,6 +19,7 @@ Releases before the current cycle live in [CHANGELOG-ARCHIVE.md](CHANGELOG-ARCHI
 - What if shows your Budget before and after: Left to budget and each envelope you take the monthly cost from.
 - What if's result now leads with each source before and after ("Groceries would go from £150 to £120 a month", how long a savings account would last) or, for pay now, what it would leave in the account, with the sum shown. The Budget card adds the allocation bar with the purchase hatched in, Left to budget and Safe to spend before and after, and a link to Budget; the baseline card lists each month's income and spending.
 - For pay now, What if shows the paying account's projection with the purchase taken today: balances at 1, 3, 6 and 12 months before and after, the lowest point (lowest in the next 30 days in the result too), and the day it would go below your own Warn me below level. Paying by credit card now shows what you'd owe going up.
+- What if has a salary panel: how much more take-home, and roughly how much more gross salary, would cover a monthly cost without changing your Budget, allowing for a student loan and pension, with its assumptions and GOV.UK sources alongside.
 
 ### Changed
 

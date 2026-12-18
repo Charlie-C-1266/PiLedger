@@ -284,9 +284,25 @@ describe("What if inputs", () => {
     await user.selectOptions(screen.getByLabelText("From"), "1");
     expect(useAccountProjection).toHaveBeenLastCalledWith(1, { enabled: true });
     const card = screen.getByRole("region", { name: "Current" });
-    expect(within(card).getByText(/^In 1 month/).closest("li")).toHaveTextContent(
-      "£900.00 → to £650.00",
-    );
+    expect(
+      within(card)
+        .getByText(/^In 1 month/)
+        .closest("li"),
+    ).toHaveTextContent("£900.00 → to £650.00");
     expect(screen.getByText(/^Lowest balance in the next 30 days:/)).toHaveTextContent("£50.00");
+  });
+
+  it("offers the salary panel only for a monthly cost, working from the Budget's income", async () => {
+    const user = renderWhatIf();
+    await user.type(price(), "500");
+    expect(screen.queryByRole("button", { name: /salary needed/i })).not.toBeInTheDocument();
+
+    await user.clear(price());
+    await payMonthly(user);
+    await user.click(screen.getByRole("button", { name: /salary needed/i }));
+    expect(screen.getByLabelText("Take-home a month")).toHaveValue("2500");
+    expect(screen.getByText(/^To cover this without changing your budget/)).toHaveTextContent(
+      "about £100 more take-home a month",
+    );
   });
 });
