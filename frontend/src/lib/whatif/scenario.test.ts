@@ -277,11 +277,33 @@ describe("computeScenario: pay now", () => {
     expect(r.payNow).toEqual({
       accountId: 1,
       accountName: "Current",
+      owed: false,
+      currency: null,
       balanceBeforePence: 150000,
       balanceAfterPence: 110000,
     });
     expect(r.monthlyCostPence).toBe(0);
     expect(r.unassignedPence).toBe(0);
+  });
+
+  it("adds the price to what's owed on a credit card", () => {
+    const card = {
+      id: 9,
+      name: "Card",
+      type: "credit" as const,
+      current_balance: 250,
+      interest_rate: 0,
+      closed: false,
+    };
+    const r = computeScenario(inputs({ mode: "now", price: 400, payFromAccountId: 9 }), {
+      ...CTX,
+      accounts: [...ACCOUNTS, card],
+    });
+    expect(r.payNow).toMatchObject({
+      owed: true,
+      balanceBeforePence: 25000,
+      balanceAfterPence: 65000,
+    });
   });
 
   it("goes negative when the price is more than the balance", () => {

@@ -2,12 +2,16 @@ import { useMemo, useRef, useState } from "react";
 import { useBudget } from "../hooks/useBudget";
 import { useAccounts } from "../hooks/useAccounts";
 import { useCashflowBaseline, type BaselineWindow } from "../hooks/useCashflowBaseline";
+import { useAccountProjection } from "../hooks/useAccountProjection";
 import { PageStagger, StaggerItem } from "../components/PageStagger";
 import BaselineCard from "../components/whatif/BaselineCard";
 import NoBudgetCard from "../components/whatif/NoBudgetCard";
 import InputsCard from "../components/whatif/InputsCard";
 import ResultCard from "../components/whatif/ResultCard";
 import BudgetImpactCard from "../components/whatif/BudgetImpactCard";
+import AccountImpactCard from "../components/whatif/AccountImpactCard";
+import { accountImpact } from "../lib/whatif/accountImpact";
+import { isDebtType } from "../lib/accountTypes";
 import type { Period } from "../components/budget/period";
 import {
   DEFAULT_FORM,
@@ -26,7 +30,6 @@ import styles from "./WhatIf.module.css";
  *
  * Everything typed lives here, in component state only: nothing is saved and
  * no amount goes in the URL. Each change recomputes the whole scenario.
- * The account impact card arrives in a later phase (see the What if plan).
  */
 export default function WhatIf() {
   const budget = useBudget();
@@ -55,6 +58,23 @@ export default function WhatIf() {
   const shownForm = followCost(form, costPence);
   const scenario = computeScenario(toScenarioInputs(shownForm), ctx);
   const currency = budget.data?.base_currency ?? baseline.data?.base_currency ?? "GBP";
+
+  // Pay now: the paying account's projection, with the purchase applied.
+  const payAccount =
+    scenario.payNow && openAccounts.find((a) => a.id === scenario.payNow!.accountId);
+  const projection = useAccountProjection(payAccount ? payAccount.id : 0, {
+    enabled: !!payAccount,
+  });
+  const impact = useMemo(
+    () =>
+      payAccount && projection.data
+        ? accountImpact(projection.data, scenario.pricePence, {
+            owed: isDebtType(payAccount.type),
+            low_balance_threshold: payAccount.low_balance_threshold,
+          })
+        : null,
+    [payAccount, projection.data, scenario.pricePence],
+  );
 
   const update = (patch: Partial<WhatIfForm>) => setForm({ ...shownForm, ...patch });
   const addSource = () =>
@@ -107,6 +127,7 @@ export default function WhatIf() {
               period={period}
               onPeriodChange={setPeriod}
               currency={currency}
+              next30={impact?.next30 ?? null}
             />
             {hasBudget && scenario.budget && (
               <BudgetImpactCard
@@ -114,6 +135,15 @@ export default function WhatIf() {
                 budget={scenario.budget}
                 period={period}
                 currency={currency}
+              />
+            )}
+            {payAccount && scenario.pricePence > 0 && (
+              <AccountImpactCard
+                account={payAccount}
+                projection={projection}
+                impact={impact}
+                pricePence={scenario.pricePence}
+                baseCurrency={currency}
               />
             )}
             {!hasBudget && <NoBudgetCard />}

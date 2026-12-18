@@ -10,11 +10,18 @@ import type { Account, Budget, CashflowBaseline } from "../types";
 vi.mock("../hooks/useBudget", () => ({ useBudget: vi.fn() }));
 vi.mock("../hooks/useAccounts", () => ({ useAccounts: vi.fn() }));
 vi.mock("../hooks/useCashflowBaseline", () => ({ useCashflowBaseline: vi.fn() }));
+// Recharts needs real layout that jsdom lacks; the chart has its own tests.
+vi.mock("../components/charts/ProjectionChart", () => ({ default: () => <div /> }));
+vi.mock("../hooks/useAccountProjection", () => ({
+  useAccountProjection: vi.fn(() => ({ data: undefined, isPending: true, isError: false })),
+}));
 
 import WhatIf from "./WhatIf";
 import { useBudget } from "../hooks/useBudget";
 import { useAccounts } from "../hooks/useAccounts";
 import { useCashflowBaseline } from "../hooks/useCashflowBaseline";
+import { useAccountProjection } from "../hooks/useAccountProjection";
+import { projectionFixture } from "../lib/whatif/test/projectionFixture";
 
 const BUDGET: Budget = {
   incomes: [{ id: 1, label: "Salary", amount: 2500, sort_order: 0 }],
@@ -262,5 +269,24 @@ describe("What if inputs", () => {
     const user = renderWhatIf();
     await user.type(price(), "500");
     expect(screen.queryByRole("heading", { name: "Your Budget" })).not.toBeInTheDocument();
+  });
+
+  it("shows the paying account's projection with the purchase, and its 30-day low", async () => {
+    vi.mocked(useAccountProjection).mockReturnValue({
+      data: projectionFixture(),
+      isPending: false,
+      isError: false,
+    } as ReturnType<typeof useAccountProjection>);
+    const user = renderWhatIf();
+    await user.type(price(), "250");
+    expect(screen.queryByRole("region", { name: "Current" })).not.toBeInTheDocument();
+
+    await user.selectOptions(screen.getByLabelText("From"), "1");
+    expect(useAccountProjection).toHaveBeenLastCalledWith(1, { enabled: true });
+    const card = screen.getByRole("region", { name: "Current" });
+    expect(within(card).getByText(/^In 1 month/).closest("li")).toHaveTextContent(
+      "£900.00 → to £650.00",
+    );
+    expect(screen.getByText(/^Lowest balance in the next 30 days:/)).toHaveTextContent("£50.00");
   });
 });

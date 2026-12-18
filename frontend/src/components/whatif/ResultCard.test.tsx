@@ -11,12 +11,32 @@ import {
 import type { Period } from "../budget/period";
 import { WHATIF_BUDGET } from "../../lib/whatif/test/budgetFixture";
 import ResultCard from "./ResultCard";
+import type { DatedPence } from "../../lib/whatif/accountImpact";
+import { dayLong } from "../../lib/projection";
 
 const CTX: ScenarioContext = {
   budget: WHATIF_BUDGET,
   accounts: [
     { id: 1, name: "Current", current_balance: 2000, interest_rate: 0, closed: false },
     { id: 2, name: "Easy Saver", current_balance: 400, interest_rate: 0, closed: false },
+    {
+      id: 3,
+      name: "Card",
+      type: "credit",
+      currency: "GBP",
+      current_balance: 300,
+      interest_rate: 0,
+      closed: false,
+    },
+    {
+      id: 4,
+      name: "Euro account",
+      type: "current",
+      currency: "EUR",
+      current_balance: 2000,
+      interest_rate: 0,
+      closed: false,
+    },
   ],
   baseline: null,
 };
@@ -39,6 +59,7 @@ function renderCard(
   patch: Partial<ScenarioInputs> = {},
   period: Period = "monthly",
   onPeriodChange = vi.fn(),
+  next30: DatedPence | null = null,
 ) {
   const scenario = computeScenario({ ...BASE, ...patch }, CTX);
   render(
@@ -48,6 +69,7 @@ function renderCard(
         period={period}
         onPeriodChange={onPeriodChange}
         currency="GBP"
+        next30={next30}
       />
     </PrivacyProvider>,
   );
@@ -80,6 +102,37 @@ describe("ResultCard", () => {
   });
 
   describe("pay now", () => {
+    it("says what it would take a card's balance owed to", () => {
+      renderCard({ payFromAccountId: 3 });
+      expect(headline()).toEqual([
+        "This would take what you owe on Card to £1,500.00.£300.00 + £1,200.00 = £1,500.00",
+      ]);
+    });
+
+    it("gives the lowest balance in the next 30 days once the projection is in", () => {
+      renderCard({ payFromAccountId: 1 }, "monthly", vi.fn(), {
+        date: "2027-01-05",
+        pence: -2500,
+      });
+      expect(headline()[1]).toBe(
+        `Lowest balance in the next 30 days: −£25.00 on ${dayLong("2027-01-05")}, with your scheduled payments.`,
+      );
+      expect(screen.getByText("−£25.00")).toHaveClass(/down/);
+    });
+
+    it("calls it the most owed for a card", () => {
+      renderCard({ payFromAccountId: 3 }, "monthly", vi.fn(), {
+        date: "2027-01-05",
+        pence: 160000,
+      });
+      expect(headline()[1]).toMatch(/^Most owed in the next 30 days: £1,600\.00/);
+    });
+
+    it("shows the account's figures in its own currency", () => {
+      renderCard({ payFromAccountId: 4 });
+      expect(headline()[0]).toMatch(/^This would leave €800\.00 in Euro account\./);
+    });
+
     it("says what it would leave in the account, with the sum", () => {
       renderCard({ payFromAccountId: 1 });
       expect(headline()).toEqual([
