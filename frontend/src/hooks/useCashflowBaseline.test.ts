@@ -3,6 +3,7 @@ import { renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createElement, type ReactNode } from "react";
 import type { CashflowBaseline } from "../types";
+import type { BaselineWindow } from "./useCashflowBaseline";
 
 vi.mock("../api/client", () => ({ getCashflowBaseline: vi.fn() }));
 
@@ -41,5 +42,28 @@ describe("useCashflowBaseline", () => {
     const { result } = renderHook(() => useCashflowBaseline(6), { wrapper: makeWrapper() });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(getCashflowBaseline).toHaveBeenCalledWith(6);
+  });
+
+  it("keeps the previous figures while a new window loads", async () => {
+    let resolveSix: (b: CashflowBaseline) => void = () => {};
+    vi.mocked(getCashflowBaseline).mockImplementation((months) =>
+      months === 6
+        ? new Promise<CashflowBaseline>((r) => (resolveSix = r))
+        : Promise.resolve(sample),
+    );
+    const { result, rerender } = renderHook(
+      ({ months }: { months: BaselineWindow }) => useCashflowBaseline(months),
+      { wrapper: makeWrapper(), initialProps: { months: 3 as BaselineWindow } },
+    );
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    rerender({ months: 6 });
+    expect(result.current.isLoading).toBe(false);
+    expect(result.current.isPlaceholderData).toBe(true);
+    expect(result.current.data).toEqual(sample);
+
+    const six = { ...sample, months_used: 6 };
+    resolveSix(six);
+    await waitFor(() => expect(result.current.data).toEqual(six));
   });
 });

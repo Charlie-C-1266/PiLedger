@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { PrivacyProvider, STORAGE_KEY } from "../privacy/PrivacyProvider";
 import type { Budget, CashflowBaseline } from "../types";
@@ -150,6 +151,58 @@ describe("What if screen", () => {
     mockData({ cashflow: { data: baseline({ avg_surplus: 700 }) } });
     renderWhatIf();
     expect(screen.queryByText("£700")).not.toBeInTheDocument();
-    expect(screen.getByText(/£\*+/)).toBeInTheDocument();
+    expect(screen.getAllByText(/£\*+/).length).toBeGreaterThan(0);
+  });
+
+  it("shows average income and spending with a note on imported transfers", () => {
+    mockData({ cashflow: { data: baseline({ avg_income: 2500, avg_spend: 1800 }) } });
+    renderWhatIf();
+    expect(screen.getByText("Average income").nextElementSibling).toHaveTextContent("£2,500");
+    expect(screen.getByText("Average spending").nextElementSibling).toHaveTextContent("£1,800");
+    expect(screen.getByText(/transfer imported from a bank statement/i)).toBeInTheDocument();
+  });
+
+  it("says when fewer full months exist than the window asks for", () => {
+    mockData({ cashflow: { data: baseline({ months_used: 2 }) } });
+    renderWhatIf();
+    expect(screen.getByText(/that’s all there is so far/)).toBeInTheDocument();
+  });
+
+  it("names currencies counted at 1:1 for want of a rate", () => {
+    mockData({ cashflow: { data: baseline({ missing_rates: ["EUR", "USD"] }) } });
+    renderWhatIf();
+    expect(screen.getByText(/EUR, USD have no exchange rate yet/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /set rates/i })).toHaveAttribute("href", "/settings");
+  });
+
+  it("averages over 3 months by default and 6 from the toggle", async () => {
+    mockData();
+    renderWhatIf();
+    expect(useCashflowBaseline).toHaveBeenLastCalledWith(3);
+    await userEvent.click(screen.getByRole("radio", { name: "6M" }));
+    expect(useCashflowBaseline).toHaveBeenLastCalledWith(6);
+    expect(screen.getByRole("radio", { name: "6M" })).toHaveAttribute("aria-checked", "true");
+  });
+
+  it("shows the surplus after a monthly cost, and changes the result period", async () => {
+    mockData({ cashflow: { data: baseline({ avg_surplus: 700 }) } });
+    renderWhatIf();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("radio", { name: "Pay monthly" }));
+    await user.type(screen.getByLabelText("Price"), "2400");
+    // Default term is 24 months at 0%: £100 a month.
+    expect(screen.getByText("After this purchase").nextElementSibling).toHaveTextContent("£600");
+
+    await user.click(screen.getByRole("radio", { name: "Yearly" }));
+    expect(screen.getByText("£1,200.00")).toBeInTheDocument();
+    expect(screen.getByText(/^a year for 24 months/)).toBeInTheDocument();
+  });
+
+  it("shows no surplus-after line for pay now", async () => {
+    mockData();
+    renderWhatIf();
+    await userEvent.type(screen.getByLabelText("Price"), "500");
+    expect(screen.queryByText("After this purchase")).not.toBeInTheDocument();
+    expect(screen.getByText("paid in one go")).toBeInTheDocument();
   });
 });
